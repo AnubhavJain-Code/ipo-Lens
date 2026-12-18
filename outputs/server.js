@@ -71,7 +71,25 @@ const server = http.createServer(async (req, res) => {
           }
         }
         const targetName = normalizeIpoName(requestedName);
-        const matched = listed.data.find(ipo => normalizeIpoName(ipo.name) === targetName);
+        let matched = listed.data.find(ipo => normalizeIpoName(ipo.name) === targetName);
+        if (!matched) {
+          const alternateStatus = requestedStatus === 'open' ? 'upcoming' : 'open';
+          let alternate = ipoAlertsListCache.get(alternateStatus);
+          if (!alternate || Date.now() - alternate.at >= CACHE_MS) {
+            try {
+              const listResponse = await fetch(`https://api.ipoalerts.in/ipos?status=${encodeURIComponent(alternateStatus)}&limit=100&page=1`, {
+                headers: { 'x-api-key': historyApiKey, 'Accept': 'application/json' },
+                signal: AbortSignal.timeout(12000)
+              });
+              const listPayload = await listResponse.json();
+              alternate = { at: Date.now(), data: listResponse.ok && Array.isArray(listPayload.ipos) ? listPayload.ipos : [] };
+              if (listResponse.ok) ipoAlertsListCache.set(alternateStatus, alternate);
+            } catch {
+              alternate = { at: Date.now(), data: [] };
+            }
+          }
+          matched = alternate.data.find(ipo => normalizeIpoName(ipo.name) === targetName);
+        }
         if (matched) resolvedIdentifier = matched.id || matched.symbol || matched.slug || identifier;
       }
       const startDate = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
