@@ -180,7 +180,7 @@
       const chart = document.querySelector('#gmpChart');
       document.querySelectorAll('[data-range]').forEach(button => button.classList.toggle('active', button.dataset.range === chartRange));
       if (!points.length) {
-        chart.innerHTML = `<div class="chart-empty"><div><strong>${historyRequests.has(slug) ? 'Loading GMP history…' : 'No historical GMP quotes available'}</strong>${remote ? 'The data source has no points for this IPO yet.' : 'Keep the page open or revisit it to collect reported quote observations on this device.'}</div></div>`;
+        chart.innerHTML = `<div class="chart-empty"><div><strong>${historyRequests.has(slug) ? 'Loading GMP history…' : 'No historical GMP quotes available'}</strong>${remote ? 'The provider has no points for this IPO yet.' : 'Keep the page open or revisit it to collect reported quote observations on this device.'}</div></div>`;
         document.querySelector('#chartCaption').textContent = remote ? 'No historical points returned' : 'Waiting for quote observations';
         return;
       }
