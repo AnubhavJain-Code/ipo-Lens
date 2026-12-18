@@ -8,8 +8,15 @@ const historyApiKey = process.env.IPO_ALERTS_API_KEY;
 const indexPath = path.join(__dirname, 'public', 'index.html');
 let cache = { at: 0, data: null };
 const historyCache = new Map();
+const ipoAlertsListCache = new Map();
 const CACHE_MS = 6 * 60 * 60 * 1000;
 const HISTORY_CACHE_MS = 60 * 60 * 1000;
+
+function normalizeIpoName(value) {
+  return String(value || '').toLowerCase()
+    .replace(/\b(private|limited|ltd|pvt|ipo|company|co)\b/g, ' ')
+    .replace(/[^a-z0-9]/g, '');
+}
 
 function send(res, status, body, contentType = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': contentType, 'Cache-Control': 'no-store' });
@@ -44,8 +51,31 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     try {
+      const requestedName = url.searchParams.get('name') || '';
+      const requestedStatus = ['open', 'upcoming'].includes((url.searchParams.get('status') || '').toLowerCase())
+        ? url.searchParams.get('status').toLowerCase() : 'upcoming';
+      let resolvedIdentifier = identifier;
+      if (requestedName) {
+        let listed = ipoAlertsListCache.get(requestedStatus);
+        if (!listed || Date.now() - listed.at >= CACHE_MS) {
+          try {
+            const listResponse = await fetch(`https://api.ipoalerts.in/ipos?status=${encodeURIComponent(requestedStatus)}&limit=100&page=1`, {
+              headers: { 'x-api-key': historyApiKey, 'Accept': 'application/json' },
+              signal: AbortSignal.timeout(12000)
+            });
+            const listPayload = await listResponse.json();
+            listed = { at: Date.now(), data: listResponse.ok && Array.isArray(listPayload.ipos) ? listPayload.ipos : [] };
+            if (listResponse.ok) ipoAlertsListCache.set(requestedStatus, listed);
+          } catch {
+            listed = { at: Date.now(), data: [] };
+          }
+        }
+        const targetName = normalizeIpoName(requestedName);
+        const matched = listed.data.find(ipo => normalizeIpoName(ipo.name) === targetName);
+        if (matched) resolvedIdentifier = matched.id || matched.symbol || matched.slug || identifier;
+      }
       const startDate = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-      const response = await fetch(`https://api.ipoalerts.in/ipos/${encodeURIComponent(identifier)}/gmp?interval=daily&field=mean&from=${startDate}`, {
+      const response = await fetch(`https://api.ipoalerts.in/ipos/${encodeURIComponent(resolvedIdentifier)}/gmp?interval=daily&field=mean&from=${startDate}`, {
         headers: { 'x-api-key': historyApiKey, 'Accept': 'application/json' },
         signal: AbortSignal.timeout(12000)
       });

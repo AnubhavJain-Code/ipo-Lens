@@ -8,6 +8,36 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
+function normalizeIpoName(value) {
+  return String(value || '').toLowerCase()
+    .replace(/\b(private|limited|ltd|pvt|ipo|company|co)\b/g, ' ')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+async function getIpoAlertsList(status, env, cache, origin, ctx) {
+  const cacheKey = new Request(new URL(`/__ipo_lens_api_cache/ipoalerts-list/${status}`, origin));
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    try { return await cached.json(); } catch { return []; }
+  }
+  try {
+    const upstream = await fetch(`https://api.ipoalerts.in/ipos?status=${encodeURIComponent(status)}&limit=100&page=1`, {
+      headers: { 'x-api-key': env.IPO_ALERTS_API_KEY, 'Accept': 'application/json' },
+      signal: AbortSignal.timeout(12000)
+    });
+    const payload = await upstream.json();
+    if (!upstream.ok || !Array.isArray(payload.ipos)) return [];
+    const items = payload.ipos.filter(ipo => ipo && typeof ipo === 'object');
+    const response = new Response(JSON.stringify(items), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}` }
+    });
+    ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    return items;
+  } catch {
+    return [];
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -20,8 +50,18 @@ export default {
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
       try {
+        const requestedName = url.searchParams.get('name') || '';
+        const requestedStatus = ['open', 'upcoming'].includes((url.searchParams.get('status') || '').toLowerCase())
+          ? url.searchParams.get('status').toLowerCase() : 'upcoming';
+        let resolvedIdentifier = identifier;
+        if (requestedName) {
+          const listed = await getIpoAlertsList(requestedStatus, env, cache, url.origin, ctx);
+          const targetName = normalizeIpoName(requestedName);
+          const matched = listed.find(ipo => normalizeIpoName(ipo.name) === targetName);
+          if (matched) resolvedIdentifier = matched.id || matched.symbol || matched.slug || identifier;
+        }
         const startDate = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-        const upstream = await fetch(`https://api.ipoalerts.in/ipos/${encodeURIComponent(identifier)}/gmp?interval=daily&field=mean&from=${startDate}`, {
+        const upstream = await fetch(`https://api.ipoalerts.in/ipos/${encodeURIComponent(resolvedIdentifier)}/gmp?interval=daily&field=mean&from=${startDate}`, {
           headers: { 'x-api-key': env.IPO_ALERTS_API_KEY, 'Accept': 'application/json' },
           signal: AbortSignal.timeout(12000)
         });

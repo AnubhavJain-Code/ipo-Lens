@@ -48,6 +48,6 @@ This project includes `worker.js` and `wrangler.jsonc` for Cloudflare. The `publ
 4. Deploy. Cloudflare provides a `workers.dev` URL. Add the API key before relying on the tracker; without it, the page will show a feed error and no IPO quotes.
 5. In **Workers & Pages → ipo-lens → Settings → Variables and Secrets**, add `IPO_GURU_API_KEY` and `IPO_ALERTS_API_KEY` as **secrets**. The Worker reads them server-side and never sends them to the browser. Current IPO data is cached for 6 hours; GMP history is cached for 1 hour.
 
-IPOAlerts documents `GET /ipos/{identifier}/gmp` as a historical timeseries endpoint and says the endpoint is in free preview. Its identifier can be an IPO ID, symbol, or slug. This page currently passes the IPO Guru slug; if the sources use different slugs, that IPO will need an identifier mapping. The endpoint may require a plan or access not enabled on your API account.
+IPOAlerts documents `GET /ipos/{identifier}/gmp` as a historical timeseries endpoint and says the endpoint is in free preview. The Worker first looks up the IPO by name in IPOAlerts' IPO list, then uses IPOAlerts' own ID for the trend request. It caches the list for six hours and trend data for one hour. If the API account cannot read the IPO list or the company names differ, the chart falls back to locally observed quotes. The endpoint may require access not enabled on your API account.
 
 Cloudflare's Git integration can build and deploy a Worker on repository pushes. The API key belongs in the Cloudflare secret settings, never in GitHub or browser code.
