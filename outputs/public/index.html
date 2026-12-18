@@ -148,7 +148,7 @@
         const gmp = ipo.gmp || {};
         const amount = gmp.price == null ? null : Number(gmp.price);
         const pct = gmp.percentage == null || gmp.percentage === '' ? '—' : `${Number(gmp.percentage) > 0 ? '+' : ''}${String(gmp.percentage).replace('%','')}%`;
-        const pctClass = Number(gmp.percentage) < 0 ? ' negative' : '';
+        const pctClass = Number(String(gmp.percentage).replace('%','')) < 0 ? ' negative' : '';
         const status = String(ipo.status || '—').toLowerCase();
         const segment = ipoSegment(ipo);
         return `<tr><td><button type="button" class="ipo-name" data-ipo-index="${ipos.indexOf(ipo)}" aria-label="View full details for ${esc(ipo.display_name || ipo.name)}">${esc(ipo.display_name || ipo.name)}</button></td><td><span class="segment${segment === 'sme' ? ' sme' : ''}">${segment === 'sme' ? 'SME' : 'Mainboard'}</span></td><td>${esc(ipo.open_date)}</td><td>${esc(ipo.price_band ? (/₹/.test(ipo.price_band) ? ipo.price_band : `₹${ipo.price_band}`) : '—')}</td><td class="gmp-value${amount != null && amount < 0 ? ' negative' : ''}">${esc(money(gmp.price))}</td><td><span class="gmp-pct${pctClass}">${esc(pct)}</span></td><td><span class="status${status === 'upcoming' ? ' upcoming' : ''}">${esc(status.toUpperCase())}</span></td><td>${esc(gmp.updated_at_label || gmp.updated_at || '—')}</td></tr>`;
@@ -240,7 +240,7 @@
       document.querySelector('#detailMeta').textContent=[ipo.type,ipo.sub_type,ipo.status].filter(Boolean).join(' · ')||'IPO';
       const priceBand=ipo.price_band?(/₹/.test(ipo.price_band)?ipo.price_band:`₹${ipo.price_band}`):null;
       const fields=[['Status',ipo.status],['Sector',ipo.sector],['Industry',ipo.industry],['Open date',ipo.open_date],['Close date',ipo.close_date],['Allotment date',ipo.allotment_date],['Listing date',ipo.listing_date],['Price band',priceBand],['Issue price',ipo.issue_price==null?null:money(ipo.issue_price)],['Issue size',ipo.issue_size],['Lot size',ipo.lot_size],['Minimum investment',ipo.min_investment==null?null:money(ipo.min_investment)],['Subscription',ipo.subscription_total==null?null:`${ipo.subscription_total}×`],['Reported GMP',g.price==null?null:money(g.price)],['GMP change',g.percentage==null?null:`${g.percentage}%`],['Estimated listing price',g.estimated_listing_price==null?null:money(g.estimated_listing_price)],['GMP updated',g.updated_at_label||g.updated_at],['Listing price',ipo.listing_price==null?null:money(ipo.listing_price)],['Listing gain',ipo.listing_gain_percent==null?null:`${ipo.listing_gain_percent}%`],['Current market price',ipo.cmp==null?null:money(ipo.cmp)],['Current gain',ipo.current_gain_percent==null?null:`${ipo.current_gain_percent}%`]];
-      document.querySelector('#detailGrid').innerHTML=fields.map(([label,value])=>`<div class="detail-item${label==='Reported GMP'?' highlight':''}"><span>${esc(label)}</span><b>${esc(shownValue(value))}</b></div>`).join('');
+      document.querySelector('#detailGrid').innerHTML=fields.map(([label,value])=>`<div class="detail-item${['Reported GMP','GMP change'].includes(label)?' highlight':''}"><span>${esc(label)}</span><b>${esc(shownValue(value))}</b></div>`).join('');
       const source=document.querySelector('#detailSource');
       let safeUrl='';
       try{const url=new URL(ipo.web_url);if(url.protocol==='https:'&&['ipoguru.in','www.ipoguru.in'].includes(url.hostname))safeUrl=url.href;}catch{}
