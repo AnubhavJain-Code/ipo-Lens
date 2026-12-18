@@ -75,7 +75,7 @@
     <div class="details-scroll">
       <div class="details-titlebar"><div><div class="overline">Issue profile · reported data</div><h2 id="detailName"></h2><p id="detailMeta"></p></div><button class="close-detail" id="closeDetails" type="button">Close</button></div>
       <div class="detail-grid" id="detailGrid"></div>
-      <section class="trend-card"><div class="trend-head"><div><h3>Reported GMP trend</h3><p id="chartCaption">Loading historical GMP quotes…</p></div><div class="range-tabs" aria-label="GMP chart period"><button class="active" data-range="7">7D</button><button data-range="30">30D</button><button data-range="90">90D</button><button data-range="all">All</button></div></div><div class="trend-chart" id="gmpChart"></div><p class="chart-source-note">Historical quotes are provided by IPOAlerts. GMP is an unofficial market indicator and may be incomplete or change without notice.</p></section>
+      <section class="trend-card"><div class="trend-head"><div><h3>Reported GMP trend</h3><p id="chartCaption">Loading historical GMP quotes…</p></div><div class="range-tabs" aria-label="GMP chart period"><button class="active" data-range="7">7D</button><button data-range="30">30D</button><button data-range="90">90D</button><button data-range="all">All</button></div></div><div class="trend-chart" id="gmpChart"></div><p class="chart-source-note">IPOAlerts history appears when available. Otherwise, this browser records the reported GMP when it refreshes. Those points start accumulating from your visits and are not backfilled history. GMP is unofficial and may change.</p></section>
       <a class="detail-source" id="detailSource" target="_blank" rel="noopener noreferrer">Open original IPO details ↗</a>
     </div>
   </dialog>
@@ -107,14 +107,15 @@
       for (const ipo of items) {
         const gmp = ipo.gmp || {};
         const slug = ipo.slug || ipo.name;
-        const timestamp = Date.parse(gmp.updated_at || '');
+        const sourceTimestamp = Date.parse(gmp.updated_at || '');
         const price = gmp.price == null || gmp.price === '' ? NaN : Number(gmp.price);
-        if (!slug || !Number.isFinite(timestamp) || !Number.isFinite(price)) continue;
+        if (!slug || !Number.isFinite(price)) continue;
         const series = Array.isArray(history[slug]) ? history[slug] : [];
-        const existing = series.findIndex(point => point.timestamp === timestamp);
-        const point = {timestamp, price, percentage: gmp.percentage == null ? null : Number(gmp.percentage)};
-        if (existing >= 0) series[existing] = point;
-        else series.push(point);
+        const observedAt = Date.now();
+        const last = series[series.length - 1];
+        if (last && observedAt - last.timestamp < 14 * 60 * 1000 && last.price === price && last.sourceTimestamp === (Number.isFinite(sourceTimestamp) ? sourceTimestamp : null)) continue;
+        const point = {timestamp:observedAt, sourceTimestamp:Number.isFinite(sourceTimestamp) ? sourceTimestamp : null, price, percentage:gmp.percentage == null ? null : Number(gmp.percentage)};
+        series.push(point);
         series.sort((a,b) => a.timestamp - b.timestamp);
         history[slug] = series.slice(-180);
         changed = true;
@@ -179,8 +180,8 @@
       const chart = document.querySelector('#gmpChart');
       document.querySelectorAll('[data-range]').forEach(button => button.classList.toggle('active', button.dataset.range === chartRange));
       if (!points.length) {
-        chart.innerHTML = `<div class="chart-empty"><div><strong>${historyRequests.has(slug) ? 'Loading GMP history…' : 'No historical GMP quotes available'}</strong>${remote ? 'The data source has no points for this IPO yet.' : 'Historical quotes will appear when the provider has data for this IPO.'}</div></div>`;
-        document.querySelector('#chartCaption').textContent = remote ? 'No historical points returned' : 'Connecting to the history source…';
+        chart.innerHTML = `<div class="chart-empty"><div><strong>${historyRequests.has(slug) ? 'Loading GMP history…' : 'No historical GMP quotes available'}</strong>${remote ? 'The data source has no points for this IPO yet.' : 'Keep the page open or revisit it to collect reported quote observations on this device.'}</div></div>`;
+        document.querySelector('#chartCaption').textContent = remote ? 'No historical points returned' : 'Waiting for quote observations';
         return;
       }
       const width=760,height=230,left=55,right=18,top=14,bottom=35,plotWidth=width-left-right,plotHeight=height-top-bottom;
@@ -197,7 +198,7 @@
       const indices=[0,Math.floor((points.length-1)/2),points.length-1].filter((value,index,array)=>array.indexOf(value)===index);
       const labels=indices.map(index=>`<text class="chart-axis" x="${x(index)}" y="${height-8}" text-anchor="${index===0?'start':index===points.length-1?'end':'middle'}">${new Date(points[index].timestamp).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</text>`).join('');
       chart.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Reported GMP history for ${esc(ipo.display_name||ipo.name)}"><title>Reported GMP history for ${esc(ipo.display_name||ipo.name)}</title><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#164a37" stop-opacity=".16"/><stop offset="100%" stop-color="#164a37" stop-opacity="0"/></linearGradient></defs>${grid}${area?`<path class="chart-area" d="${area}"/>`:''}${points.length>1?`<path class="chart-line" d="${path}"/>`:''}${circles}${labels}</svg>`;
-      document.querySelector('#chartCaption').textContent=`${points.length} historical GMP point${points.length===1?'':'s'} · ${remote ? 'IPOAlerts · daily average' : 'saved quotes on this device'}`;
+      document.querySelector('#chartCaption').textContent=`${points.length} GMP point${points.length===1?'':'s'} · ${remote ? 'IPOAlerts · daily average' : 'observed on this device'}`;
     }
 
     async function loadGmpHistory(ipo) {
