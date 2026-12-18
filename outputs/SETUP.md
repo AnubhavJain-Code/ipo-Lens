@@ -18,7 +18,7 @@ IPO_GURU_API_KEY='your_key_here' npm start
 
 Then open [http://localhost:3000](http://localhost:3000).
 
-The server caches the provider response for 15 minutes. The browser refreshes from the local server every 15 minutes and shows each quote's provider update time when available. The free API quota is sufficient for this schedule for a single server instance.
+The server caches the provider response for 6 hours to respect the free API quota shown on the key screen (10 requests/day, 1/minute). The browser can refresh the page more often; cached refreshes do not call the provider again. Each quote shows the provider update time when available.
 
 ## 3. Deploy
 
@@ -46,6 +46,6 @@ This project includes `worker.js` and `wrangler.jsonc` for Cloudflare. The `publ
 2. In Cloudflare, open **Workers & Pages → Create application → GitHub**, connect the repository, and set the Worker name to exactly `ipo-lens` (it must match `wrangler.jsonc`).
 3. Set the build command to `npm install` and the deploy command to `npx wrangler deploy`. Leave the root directory blank when the files are at repository root.
 4. Deploy. Cloudflare provides a `workers.dev` URL. The page can show demo quotes before the API key is added.
-5. In the Worker settings, add `IPO_GURU_API_KEY` as a secret. The Worker reads this secret but never sends it to the browser. The API response is cached for 15 minutes.
+5. In the Worker settings, add `IPO_GURU_API_KEY` as a secret. The Worker reads this secret but never sends it to the browser. The API response is cached for 6 hours to help stay within the free plan quota (10 requests/day, 1/minute).
 
 Cloudflare's Git integration can build and deploy a Worker on repository pushes. The API key belongs in the Cloudflare secret settings, never in GitHub or browser code.

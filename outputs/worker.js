@@ -1,4 +1,4 @@
-const CACHE_TTL_SECONDS = 15 * 60;
+const CACHE_TTL_SECONDS = 6 * 60 * 60;
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -19,7 +19,7 @@ export default {
     if (cached) return cached;
 
     try {
-      const upstream = await fetch('https://www.ipoguru.in/api/v1/ipos', {
+      const upstream = await fetch('https://www.ipoguru.in/api/v2/ipos', {
         headers: { 'X-API-KEY': env.IPO_GURU_API_KEY, 'Accept': 'application/json' },
         signal: AbortSignal.timeout(12000)
       });

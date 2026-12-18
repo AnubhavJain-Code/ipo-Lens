@@ -6,7 +6,7 @@ const port = Number(process.env.PORT || 3000);
 const apiKey = process.env.IPO_GURU_API_KEY;
 const indexPath = path.join(__dirname, 'public', 'index.html');
 let cache = { at: 0, data: null };
-const CACHE_MS = 15 * 60 * 1000;
+const CACHE_MS = 6 * 60 * 60 * 1000;
 
 function send(res, status, body, contentType = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': contentType, 'Cache-Control': 'no-store' });
@@ -35,7 +35,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     try {
-      const response = await fetch('https://www.ipoguru.in/api/v1/ipos', {
+      const response = await fetch('https://www.ipoguru.in/api/v2/ipos', {
         headers: { 'X-API-KEY': apiKey, 'Accept': 'application/json' },
         signal: AbortSignal.timeout(12000)
       });
