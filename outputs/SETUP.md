@@ -1,0 +1,51 @@
+# IPO Lens live GMP feed setup
+
+The page uses IPO Guru's free IPO API. It does not calculate GMP. When connected, it displays the provider's reported GMP, percentage, IPO details, and source timestamp.
+
+## 1. Request an API key
+
+Use IPO Guru's [developer API page](https://www.ipoguru.in/ipo-gmp-details-developer-api) and follow its key request instructions. Their documentation says the free plan allows 300 requests per day and 15 requests per minute. The request asks for your name, app/company name, and intended use.
+
+## 2. Start the website locally
+
+Requirements: Node.js 18 or newer.
+
+Keep the API key on the server. From this folder, run:
+
+```bash
+IPO_GURU_API_KEY='your_key_here' npm start
+```
+
+Then open [http://localhost:3000](http://localhost:3000).
+
+The server caches the provider response for 15 minutes. The browser refreshes from the local server every 15 minutes and shows each quote's provider update time when available. The free API quota is sufficient for this schedule for a single server instance.
+
+## 3. Deploy
+
+Deploy this Node app to a host that supports Node.js. Add `IPO_GURU_API_KEY` as a private environment variable in the host's settings, then start the app with `npm start`. Do not put the key in `index.html`, browser JavaScript, or a public repository.
+
+The page falls back to clearly labeled sample quotes if the API key is missing or the feed is unavailable. IPO Guru asks applications to attribute its data; the page footer includes that attribution.
+
+## Host it on Render (free hobby deployment)
+
+1. Create a GitHub repository named `ipo-lens` (a private repository is fine).
+2. Upload the contents of this folder to the repository root: `index.html`, `server.js`, `package.json`, and `render.yaml`. You may also include `SETUP.md` and `.gitignore`. Do not upload an API key.
+3. In Render, choose **New → Blueprint**, connect the GitHub repository, and deploy the `ipo-lens` service from `render.yaml`.
+4. Render will give the site a public `onrender.com` address. With no API key configured, it will show the clearly labeled demo quotes.
+5. After you receive an IPO Guru key, open the service's **Environment** settings in Render, add `IPO_GURU_API_KEY` as a secret, save, and redeploy.
+
+Render's free web services are intended for hobby projects and previews and have usage limitations. See [Render's free service details](https://render.com/docs/free). Render supports deploying Node apps from GitHub and gives web services a public `onrender.com` address; see [Node app deployment](https://render.com/docs/deploy-node-express-app) and [environment variables](https://render.com/docs/configure-environment-variables).
+
+## No-card hosting alternative: Cloudflare Workers
+
+Render may ask some accounts for card verification. Cloudflare advertises Workers Free with no credit card required and includes up to 100,000 requests per day. Free-plan limits apply. See [Cloudflare Workers pricing](https://www.cloudflare.com/products/workers/) and [Workers Git deployment docs](https://developers.cloudflare.com/workers/ci-cd/builds/).
+
+This project includes `worker.js` and `wrangler.jsonc` for Cloudflare. The `public/` folder contains the website; the Worker serves `/api/ipos` and keeps the provider key server-side.
+
+1. Upload the contents of this folder to the root of a GitHub repository, including the `public/` folder, `worker.js`, `wrangler.jsonc`, and `package.json`.
+2. In Cloudflare, open **Workers & Pages → Create application → GitHub**, connect the repository, and set the Worker name to exactly `ipo-lens` (it must match `wrangler.jsonc`).
+3. Set the build command to `npm install` and the deploy command to `npx wrangler deploy`. Leave the root directory blank when the files are at repository root.
+4. Deploy. Cloudflare provides a `workers.dev` URL. The page can show demo quotes before the API key is added.
+5. In the Worker settings, add `IPO_GURU_API_KEY` as a secret. The Worker reads this secret but never sends it to the browser. The API response is cached for 15 minutes.
+
+Cloudflare's Git integration can build and deploy a Worker on repository pushes. The API key belongs in the Cloudflare secret settings, never in GitHub or browser code.
