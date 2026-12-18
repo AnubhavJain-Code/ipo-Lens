@@ -11,6 +11,7 @@
     @media(max-width:800px){.nav-wrap{gap:16px;padding:0 18px}.header-side{gap:8px}.feed-state{display:none}.shell{padding:0 18px 45px}.hero{padding-top:40px}.calendar-grid{grid-template-columns:1fr}.detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:600px){.nav-wrap{min-height:62px;flex-wrap:wrap;gap:4px;padding:9px 14px}.brand{margin-right:auto}.nav-link{padding:7px 8px;font-size:10px}.header-refresh{font-size:10px;padding:7px 9px}.shell{padding:0 14px 35px}.hero{grid-template-columns:1fr;padding:35px 0 20px;gap:12px}.hero h1{font-size:43px}.hero-aside{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;min-width:0}.stat-strip{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.tracker-top{align-items:flex-start;flex-direction:column;padding:16px}.table-tools{width:100%;flex-wrap:wrap}.search{flex:1;min-width:120px}.filters{order:0}.calendar-card{grid-template-columns:58px 1fr auto;padding:13px 11px;gap:10px}.calendar-right strong{font-size:10px}.learn-grid{grid-template-columns:1fr}.wide-card{grid-column:auto}.details-scroll{padding:16px}.details-titlebar h2{font-size:24px}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-head{align-items:flex-start;flex-direction:column}.range-tabs{align-self:flex-start}.chart-axis{font-size:9px}footer{display:block;padding:16px 14px 24px}footer .credit{margin-top:7px}}
   </style>
+  <style>.segment{display:inline-flex;align-items:center;border-radius:99px;padding:4px 8px;background:#edf3ec;color:var(--forest);font-size:9px;font-weight:800;letter-spacing:.35px;text-transform:uppercase}.segment.sme{background:#f7f0e5;color:#8c5a24}.gmp-pct{display:inline-block;padding:4px 8px;border-radius:99px;background:#e5f4e8;color:#16623f;font-weight:850;font-variant-numeric:tabular-nums}.gmp-pct.negative{background:#fbe9e7;color:#a3332a}</style>
 </head>
 <body>
   <header>
@@ -43,18 +44,19 @@
           <div><div class="tracker-label">Market board · reported quotes</div><h2>IPOs to watch</h2></div>
           <div class="table-tools">
             <div class="filters" aria-label="Filter IPOs"><button class="active" type="button" data-filter="all">All</button><button type="button" data-filter="open">Open</button><button type="button" data-filter="upcoming">Upcoming</button></div>
+            <div class="filters" aria-label="Filter by IPO segment"><button class="active" type="button" data-type-filter="all">All types</button><button type="button" data-type-filter="mainboard">Mainboard</button><button type="button" data-type-filter="sme">SME</button></div>
             <input class="search" id="ipoSearch" type="search" placeholder="Find an IPO" aria-label="Find an IPO">
             <button class="refresh" id="refreshData" type="button">↻ Refresh</button>
           </div>
         </div>
-        <div class="table-scroll"><table><thead><tr><th>IPO</th><th>OPEN DATE</th><th>PRICE BAND</th><th>GMP</th><th>GMP %</th><th>STATUS</th><th>QUOTE UPDATED</th></tr></thead><tbody id="ipoRows"></tbody></table></div>
+        <div class="table-scroll"><table><thead><tr><th>IPO</th><th>SEGMENT</th><th>OPEN DATE</th><th>PRICE BAND</th><th>GMP</th><th>GMP %</th><th>STATUS</th><th>QUOTE UPDATED</th></tr></thead><tbody id="ipoRows"></tbody></table></div>
         <div class="table-foot"><span class="table-state" id="lastUpdated">Connecting to the live data feed…</span><span class="table-note">GMP is unofficial and can vary by source. It is not a guaranteed listing price.</span></div>
       </section>
     </section>
 
     <section class="page" id="page-calendar">
       <div class="page-hero"><div class="overline">Dates at a glance</div><h1>IPO calendar</h1><p>See which issues are open now and which are due to open next. Select an IPO to review its issue details and reported GMP.</p></div>
-      <div class="section-head"><div><div class="overline">Open & upcoming</div><h2>Current issues</h2><p>Dates and issue details come from the connected data feed.</p></div></div>
+      <div class="section-head"><div><div class="overline">Open & upcoming</div><h2>Current issues</h2><p>Dates and issue details come from the connected data feed.</p></div><div class="filters" aria-label="Filter calendar by IPO segment"><button class="active" type="button" data-type-filter="all">All types</button><button type="button" data-type-filter="mainboard">Mainboard</button><button type="button" data-type-filter="sme">SME</button></div></div>
       <div class="calendar-grid" id="calendarList"></div>
     </section>
 
@@ -87,6 +89,7 @@
     let feedMessage = '';
     let ipos = [];
     let filter = 'all';
+    let typeFilter = 'all';
     let isLive = false;
     let selectedIpo = null;
     let chartRange = '30';
@@ -125,6 +128,11 @@
       }
     }
 
+    function ipoSegment(ipo) {
+      const labels = [ipo.type, ipo.sub_type, ipo.category, ipo.segment].filter(Boolean).join(' ').toLowerCase();
+      return /\b(sme|small\s*(and|&)?\s*medium|nse\s*emerge|bse\s*sme)\b/.test(labels) ? 'sme' : 'mainboard';
+    }
+
     function setFeedState(state, message='') {
       const dot = document.querySelector('#feedDot');
       dot.className = `feed-dot${state === 'live' ? ' live' : state === 'error' ? ' error' : ''}`;
@@ -135,15 +143,17 @@
 
     function renderMarket() {
       const query = document.querySelector('#ipoSearch').value.trim().toLowerCase();
-      const shown = ipos.filter(ipo => (filter === 'all' || String(ipo.status || '').toLowerCase() === filter) && String(ipo.display_name || ipo.name || '').toLowerCase().includes(query));
+      const shown = ipos.filter(ipo => (filter === 'all' || String(ipo.status || '').toLowerCase() === filter) && (typeFilter === 'all' || ipoSegment(ipo) === typeFilter) && String(ipo.display_name || ipo.name || '').toLowerCase().includes(query));
       const rows = shown.map(ipo => {
         const gmp = ipo.gmp || {};
         const amount = gmp.price == null ? null : Number(gmp.price);
         const pct = gmp.percentage == null || gmp.percentage === '' ? '—' : `${Number(gmp.percentage) > 0 ? '+' : ''}${String(gmp.percentage).replace('%','')}%`;
+        const pctClass = Number(gmp.percentage) < 0 ? ' negative' : '';
         const status = String(ipo.status || '—').toLowerCase();
-        return `<tr><td><button type="button" class="ipo-name" data-ipo-index="${ipos.indexOf(ipo)}" aria-label="View full details for ${esc(ipo.display_name || ipo.name)}">${esc(ipo.display_name || ipo.name)}</button></td><td>${esc(ipo.open_date)}</td><td>${esc(ipo.price_band ? (/₹/.test(ipo.price_band) ? ipo.price_band : `₹${ipo.price_band}`) : '—')}</td><td class="gmp-value${amount != null && amount < 0 ? ' negative' : ''}">${esc(money(gmp.price))}</td><td class="gmp-pct">${esc(pct)}</td><td><span class="status${status === 'upcoming' ? ' upcoming' : ''}">${esc(status.toUpperCase())}</span></td><td>${esc(gmp.updated_at_label || gmp.updated_at || '—')}</td></tr>`;
+        const segment = ipoSegment(ipo);
+        return `<tr><td><button type="button" class="ipo-name" data-ipo-index="${ipos.indexOf(ipo)}" aria-label="View full details for ${esc(ipo.display_name || ipo.name)}">${esc(ipo.display_name || ipo.name)}</button></td><td><span class="segment${segment === 'sme' ? ' sme' : ''}">${segment === 'sme' ? 'SME' : 'Mainboard'}</span></td><td>${esc(ipo.open_date)}</td><td>${esc(ipo.price_band ? (/₹/.test(ipo.price_band) ? ipo.price_band : `₹${ipo.price_band}`) : '—')}</td><td class="gmp-value${amount != null && amount < 0 ? ' negative' : ''}">${esc(money(gmp.price))}</td><td><span class="gmp-pct${pctClass}">${esc(pct)}</span></td><td><span class="status${status === 'upcoming' ? ' upcoming' : ''}">${esc(status.toUpperCase())}</span></td><td>${esc(gmp.updated_at_label || gmp.updated_at || '—')}</td></tr>`;
       }).join('');
-      document.querySelector('#ipoRows').innerHTML = rows || `<tr><td colspan="7">${isLive ? 'No IPOs match this filter.' : feedMessage ? 'The live feed is temporarily unavailable.' : 'Loading live IPO data…'}</td></tr>`;
+      document.querySelector('#ipoRows').innerHTML = rows || `<tr><td colspan="8">${isLive ? 'No IPOs match this filter.' : feedMessage ? 'The live feed is temporarily unavailable.' : 'Loading live IPO data…'}</td></tr>`;
       document.querySelector('#ipoCount').textContent = String(ipos.length).padStart(2,'0');
       const quotes = ipos.map(ipo => Number(ipo.gmp?.price)).filter(Number.isFinite);
       document.querySelector('#highestGmp').textContent = quotes.length ? money(Math.max(...quotes)) : '—';
@@ -158,12 +168,13 @@
     }
 
     function drawCalendar() {
-      const sorted = [...ipos].sort((a,b) => String(a.open_date || '').localeCompare(String(b.open_date || '')));
+      const sorted = ipos.filter(ipo => typeFilter === 'all' || ipoSegment(ipo) === typeFilter).sort((a,b) => String(a.open_date || '').localeCompare(String(b.open_date || '')));
       document.querySelector('#calendarList').innerHTML = sorted.map(ipo => {
         const date = ipo.open_date && !Number.isNaN(Date.parse(ipo.open_date)) ? new Date(`${ipo.open_date}T12:00:00`) : null;
         const status = String(ipo.status || '—').toLowerCase();
         const dateMarkup = date ? `<div class="date-box"><strong>${date.toLocaleDateString('en-IN',{day:'2-digit'})}</strong>${esc(date.toLocaleDateString('en-IN',{month:'short'}))}</div>` : '<div class="date-box">Date<br>TBA</div>';
-        return `<article class="calendar-card">${dateMarkup}<div class="calendar-info"><button type="button" class="calendar-open ipo-name" data-ipo-index="${ipos.indexOf(ipo)}">${esc(ipo.display_name || ipo.name)}</button><p>${esc([ipo.type,ipo.sub_type].filter(Boolean).join(' · '))} · ${esc(ipo.price_band ? `₹${ipo.price_band}` : 'Price band TBA')}</p></div><div class="calendar-right"><strong>${esc(status.toUpperCase())}</strong><span>Opens ${esc(ipo.open_date || 'date TBA')}</span></div></article>`;
+        const segment = ipoSegment(ipo);
+        return `<article class="calendar-card">${dateMarkup}<div class="calendar-info"><button type="button" class="calendar-open ipo-name" data-ipo-index="${ipos.indexOf(ipo)}">${esc(ipo.display_name || ipo.name)}</button><p><span class="segment${segment === 'sme' ? ' sme' : ''}">${segment === 'sme' ? 'SME' : 'Mainboard'}</span> · ${esc(ipo.price_band ? `₹${ipo.price_band}` : 'Price band TBA')}</p></div><div class="calendar-right"><strong>${esc(status.toUpperCase())}</strong><span>Opens ${esc(ipo.open_date || 'date TBA')}</span></div></article>`;
       }).join('') || `<article class="learn-card"><h2>${isLive ? 'No open or upcoming IPOs' : 'Calendar unavailable'}</h2><p>${isLive ? 'Check back as new issues are announced.' : 'The live feed could not be loaded. Try the refresh button.'}</p></article>`;
     }
 
@@ -279,6 +290,7 @@
     document.querySelector('#closeDetails').addEventListener('click',()=>document.querySelector('#ipoDetails').close());
     document.querySelectorAll('[data-range]').forEach(button=>button.addEventListener('click',()=>{chartRange=button.dataset.range;renderGmpChart(selectedIpo);}));
     document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(item=>item.classList.toggle('active',item===button));renderMarket();}));
+    document.querySelectorAll('[data-type-filter]').forEach(button=>button.addEventListener('click',()=>{typeFilter=button.dataset.typeFilter;document.querySelectorAll('[data-type-filter]').forEach(item=>item.classList.toggle('active',item===button));renderMarket();}));
     document.querySelector('#ipoSearch').addEventListener('input',renderMarket);
     document.querySelector('#refreshData').addEventListener('click',refresh);
     document.querySelector('#headerRefresh').addEventListener('click',refresh);
