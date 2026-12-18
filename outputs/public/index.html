@@ -75,12 +75,12 @@
     <div class="details-scroll">
       <div class="details-titlebar"><div><div class="overline">Issue profile · reported data</div><h2 id="detailName"></h2><p id="detailMeta"></p></div><button class="close-detail" id="closeDetails" type="button">Close</button></div>
       <div class="detail-grid" id="detailGrid"></div>
-      <section class="trend-card"><div class="trend-head"><div><h3>Reported GMP trend</h3><p id="chartCaption">Quote history observed on this device</p></div><div class="range-tabs" aria-label="GMP chart period"><button class="active" data-range="7">7D</button><button data-range="30">30D</button><button data-range="90">90D</button><button data-range="all">All</button></div></div><div class="trend-chart" id="gmpChart"></div><p class="chart-source-note">The free feed gives the latest quote, not an archive. This chart records source-timestamped quotes seen in this browser from now on; it may begin with one point.</p></section>
+      <section class="trend-card"><div class="trend-head"><div><h3>Reported GMP trend</h3><p id="chartCaption">Loading historical GMP quotes…</p></div><div class="range-tabs" aria-label="GMP chart period"><button class="active" data-range="7">7D</button><button data-range="30">30D</button><button data-range="90">90D</button><button data-range="all">All</button></div></div><div class="trend-chart" id="gmpChart"></div><p class="chart-source-note">Historical quotes are provided by IPOAlerts. GMP is an unofficial market indicator and may be incomplete or change without notice.</p></section>
       <a class="detail-source" id="detailSource" target="_blank" rel="noopener noreferrer">Open original IPO details ↗</a>
     </div>
   </dialog>
 
-  <footer><div>IPO Lens shows third-party market information for general reference. GMP is unofficial and is not a guaranteed listing price.</div><div class="credit"><a href="https://www.ipoguru.in/" target="_blank" rel="noopener noreferrer">IPO data by IPO Guru</a></div></footer>
+  <footer><div>IPO Lens shows third-party market information for general reference. GMP is unofficial and is not a guaranteed listing price.</div><div class="credit"><a href="https://www.ipoguru.in/" target="_blank" rel="noopener noreferrer">IPO data by IPO Guru</a> · <a href="https://ipoalerts.in/" target="_blank" rel="noopener noreferrer">GMP history by IPOAlerts</a></div></footer>
 
   <script>
     const HISTORY_KEY = 'ipo-lens-gmp-history-v1';
@@ -90,6 +90,8 @@
     let isLive = false;
     let selectedIpo = null;
     let chartRange = '30';
+    const apiHistory = new Map();
+    const historyRequests = new Set();
     const esc = value => String(value ?? '—').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const money = value => value == null || value === '' ? '—' : (/^₹/.test(String(value)) ? String(value) : `₹${value}`);
     const shownValue = value => value == null || value === '' ? 'Not reported' : String(value);
@@ -168,7 +170,8 @@
       if (!ipo) return;
       const slug = ipo.slug || ipo.name;
       const history = readHistory();
-      let points = (history[slug] || []).filter(point => Number.isFinite(point.timestamp) && Number.isFinite(point.price));
+      const remote = apiHistory.get(slug);
+      let points = (remote || history[slug] || []).map(point => ({...point, timestamp: typeof point.timestamp === 'number' ? point.timestamp : Date.parse(point.timestamp)})).filter(point => Number.isFinite(point.timestamp) && Number.isFinite(point.price));
       if (chartRange !== 'all') {
         const cutoff = Date.now() - Number(chartRange) * 24 * 60 * 60 * 1000;
         points = points.filter(point => point.timestamp >= cutoff);
@@ -176,8 +179,8 @@
       const chart = document.querySelector('#gmpChart');
       document.querySelectorAll('[data-range]').forEach(button => button.classList.toggle('active', button.dataset.range === chartRange));
       if (!points.length) {
-        chart.innerHTML = '<div class="chart-empty"><div><strong>No GMP history saved yet</strong>New source-timestamped quotes will appear here as they are observed in this browser.</div></div>';
-        document.querySelector('#chartCaption').textContent = 'Quote history observed on this device';
+        chart.innerHTML = `<div class="chart-empty"><div><strong>${historyRequests.has(slug) ? 'Loading GMP history…' : 'No historical GMP quotes available'}</strong>${remote ? 'The data source has no points for this IPO yet.' : 'Historical quotes will appear when the provider has data for this IPO.'}</div></div>`;
+        document.querySelector('#chartCaption').textContent = remote ? 'No historical points returned' : 'Connecting to the history source…';
         return;
       }
       const width=760,height=230,left=55,right=18,top=14,bottom=35,plotWidth=width-left-right,plotHeight=height-top-bottom;
@@ -194,7 +197,25 @@
       const indices=[0,Math.floor((points.length-1)/2),points.length-1].filter((value,index,array)=>array.indexOf(value)===index);
       const labels=indices.map(index=>`<text class="chart-axis" x="${x(index)}" y="${height-8}" text-anchor="${index===0?'start':index===points.length-1?'end':'middle'}">${new Date(points[index].timestamp).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</text>`).join('');
       chart.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Reported GMP history for ${esc(ipo.display_name||ipo.name)}"><title>Reported GMP history for ${esc(ipo.display_name||ipo.name)}</title><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#164a37" stop-opacity=".16"/><stop offset="100%" stop-color="#164a37" stop-opacity="0"/></linearGradient></defs>${grid}${area?`<path class="chart-area" d="${area}"/>`:''}${points.length>1?`<path class="chart-line" d="${path}"/>`:''}${circles}${labels}</svg>`;
-      document.querySelector('#chartCaption').textContent=`${points.length} observed quote${points.length===1?'':'s'} · ${points.length===1?'history starts with this quote':'source-timestamped GMP readings'}`;
+      document.querySelector('#chartCaption').textContent=`${points.length} historical GMP point${points.length===1?'':'s'} · ${remote ? 'IPOAlerts · daily average' : 'saved quotes on this device'}`;
+    }
+
+    async function loadGmpHistory(ipo) {
+      const slug = ipo.slug || ipo.name;
+      if (!slug || apiHistory.has(slug) || historyRequests.has(slug)) return;
+      historyRequests.add(slug);
+      renderGmpChart(ipo);
+      try {
+        const response = await fetch(`/api/gmp-history/${encodeURIComponent(slug)}`, {cache:'no-store'});
+        const payload = await response.json();
+        if (!response.ok || !payload.success || !Array.isArray(payload.data)) throw new Error(payload.error || 'History feed unavailable');
+        apiHistory.set(slug, payload.data.map(point => ({timestamp:Date.parse(point.timestamp),price:Number(point.price)})).filter(point => Number.isFinite(point.timestamp) && Number.isFinite(point.price)));
+      } catch (error) {
+        console.info('Historical GMP is unavailable for this IPO; showing locally observed quotes.', error.message);
+      } finally {
+        historyRequests.delete(slug);
+        if (selectedIpo && (selectedIpo.slug || selectedIpo.name) === slug) renderGmpChart(selectedIpo);
+      }
     }
 
     function openDetails(ipo) {
@@ -213,6 +234,7 @@
       source.href=safeUrl||'https://www.ipoguru.in/';
       renderGmpChart(ipo);
       document.querySelector('#ipoDetails').showModal();
+      loadGmpHistory(ipo);
     }
 
     async function refresh() {
