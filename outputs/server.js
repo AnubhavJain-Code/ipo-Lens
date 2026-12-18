@@ -4,9 +4,12 @@ const path = require('node:path');
 
 const port = Number(process.env.PORT || 3000);
 const apiKey = process.env.IPO_GURU_API_KEY;
+const historyApiKey = process.env.IPO_ALERTS_API_KEY;
 const indexPath = path.join(__dirname, 'public', 'index.html');
 let cache = { at: 0, data: null };
+const historyCache = new Map();
 const CACHE_MS = 6 * 60 * 60 * 1000;
+const HISTORY_CACHE_MS = 60 * 60 * 1000;
 
 function send(res, status, body, contentType = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': contentType, 'Cache-Control': 'no-store' });
@@ -21,6 +24,49 @@ const server = http.createServer(async (req, res) => {
       send(res, 200, fs.readFileSync(indexPath), 'text/html; charset=utf-8');
     } catch {
       send(res, 500, 'Unable to load the website.', 'text/plain; charset=utf-8');
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname.startsWith('/api/gmp-history/')) {
+    const identifier = decodeURIComponent(url.pathname.slice('/api/gmp-history/'.length));
+    if (!/^[a-zA-Z0-9_-]{1,100}$/.test(identifier)) {
+      send(res, 400, JSON.stringify({ error: 'Invalid IPO identifier.' }));
+      return;
+    }
+    if (!historyApiKey) {
+      send(res, 503, JSON.stringify({ error: 'GMP history is not configured. Add IPO_ALERTS_API_KEY on the server.' }));
+      return;
+    }
+    const cached = historyCache.get(identifier);
+    if (cached && Date.now() - cached.at < HISTORY_CACHE_MS) {
+      send(res, 200, JSON.stringify(cached.data));
+      return;
+    }
+    try {
+      const startDate = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const response = await fetch(`https://api.ipoalerts.in/ipos/${encodeURIComponent(identifier)}/gmp?interval=daily&field=mean&from=${startDate}`, {
+        headers: { 'x-api-key': historyApiKey, 'Accept': 'application/json' },
+        signal: AbortSignal.timeout(12000)
+      });
+      const payload = await response.json();
+      if (!response.ok || !Array.isArray(payload.series)) {
+        send(res, response.status === 404 ? 404 : 502, JSON.stringify({ error: payload.detail || payload.message || `GMP history provider returned HTTP ${response.status}.` }));
+        return;
+      }
+      const data = {
+        success: true,
+        count: payload.series.length,
+        data: payload.series.filter(point => point && point.timestamp && point.price != null)
+          .map(point => ({ timestamp: point.timestamp, price: Number(point.price) }))
+          .filter(point => Number.isFinite(Date.parse(point.timestamp)) && Number.isFinite(point.price)),
+        source: 'IPOAlerts',
+        interval: payload.interval || 'daily'
+      };
+      historyCache.set(identifier, { at: Date.now(), data });
+      send(res, 200, JSON.stringify(data));
+    } catch (error) {
+      send(res, 502, JSON.stringify({ error: 'Could not retrieve GMP history.', detail: error.message }));
     }
     return;
   }
