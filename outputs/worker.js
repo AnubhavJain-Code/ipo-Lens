@@ -55,9 +55,14 @@ export default {
           ? url.searchParams.get('status').toLowerCase() : 'upcoming';
         let resolvedIdentifier = identifier;
         if (requestedName) {
-          const listed = await getIpoAlertsList(requestedStatus, env, cache, url.origin, ctx);
           const targetName = normalizeIpoName(requestedName);
-          const matched = listed.find(ipo => normalizeIpoName(ipo.name) === targetName);
+          let listed = await getIpoAlertsList(requestedStatus, env, cache, url.origin, ctx);
+          let matched = listed.find(ipo => normalizeIpoName(ipo.name) === targetName);
+          if (!matched) {
+            const alternateStatus = requestedStatus === 'open' ? 'upcoming' : 'open';
+            listed = await getIpoAlertsList(alternateStatus, env, cache, url.origin, ctx);
+            matched = listed.find(ipo => normalizeIpoName(ipo.name) === targetName);
+          }
           if (matched) resolvedIdentifier = matched.id || matched.symbol || matched.slug || identifier;
         }
         const startDate = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
