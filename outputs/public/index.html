@@ -206,7 +206,8 @@
       historyRequests.add(slug);
       renderGmpChart(ipo);
       try {
-        const response = await fetch(`/api/gmp-history/${encodeURIComponent(slug)}`, {cache:'no-store'});
+        const params = new URLSearchParams({name:ipo.display_name || ipo.name || '',status:String(ipo.status || 'upcoming').toLowerCase()});
+        const response = await fetch(`/api/gmp-history/${encodeURIComponent(slug)}?${params}`, {cache:'no-store'});
         const payload = await response.json();
         if (!response.ok || !payload.success || !Array.isArray(payload.data)) throw new Error(payload.error || 'History feed unavailable');
         apiHistory.set(slug, payload.data.map(point => ({timestamp:Date.parse(point.timestamp),price:Number(point.price)})).filter(point => Number.isFinite(point.timestamp) && Number.isFinite(point.price)));
