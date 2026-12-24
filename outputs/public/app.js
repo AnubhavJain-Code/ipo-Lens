@@ -75,7 +75,10 @@
   }
   function priceBand(ipo) {
     var raw = first(ipo, ['price_band', 'price_range']);
-    if (raw && String(raw).trim() && !/^[-—]+$/.test(String(raw).trim())) return String(raw).replace(/\s+/g, ' ');
+    if (raw && String(raw).trim() && !/^[-—]+$/.test(String(raw).trim())) {
+      var band = String(raw).replace(/\s+/g, ' ');
+      return /₹/.test(band) ? band : '₹' + band;
+    }
     var low = number(first(ipo, ['price_min', 'min_price']));
     var high = number(first(ipo, ['price_max', 'max_price']));
     if (low != null && high != null) return '₹' + low + ' – ₹' + high;
@@ -175,7 +178,9 @@
     var today = new Date();
     var all = [];
     state.ipos.forEach(function (ipo) {
+      var status = ipoStatus(ipo);
       [['Open', 'open_date'], ['Close', 'close_date'], ['Allotment', 'allotment_date'], ['Listing', 'listing_date']].forEach(function (item) {
+        if (status === 'listed' || (status === 'closed' && item[0] !== 'Listing')) return;
         var date = dateValue(ipo[item[1]]);
         if (date && date >= new Date(today.getFullYear(), today.getMonth(), today.getDate())) all.push({ ipo: ipo, kind: item[0], date: date });
       });
@@ -403,10 +408,16 @@
     var gmpLink = el('detailGmpSource');
     if (gmpLink) gmpLink.href = safeUrl((ipo._quote && ipo._quote.source_url) || 'https://greymarketipo.com/ipo-gmp-today');
     var source = safeUrl(ipo.web_url || ipo.source_url || ipo.url || '');
+    if (source) {
+      try { if (/\bipoguru\.in$/i.test(new URL(source).hostname)) source = ''; } catch (_) { source = ''; }
+    }
     var sourceLink = el('detailSource');
     if (sourceLink) {
-      sourceLink.href = source || 'https://www.sebi.gov.in/';
-      sourceLink.textContent = source ? 'Open source issue page ↗' : 'Verify official issue documents ↗';
+      sourceLink.hidden = !source;
+      if (source) {
+        sourceLink.href = source;
+        sourceLink.textContent = 'Open issue details ↗';
+      }
     }
     setHtml('detailOverview', [
       field('IPO segment', segment(ipo)), field('Sector', ipo.sector || ipo.industry), field('Current status', statusLabel(ipoStatus(ipo))),
