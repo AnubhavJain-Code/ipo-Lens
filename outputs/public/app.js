@@ -168,7 +168,7 @@
   }
   function renderQuoteCards() {
     var quotes = state.quotes.slice().sort(function (a, b) { return Math.abs(number(b.percentage) || 0) - Math.abs(number(a.percentage) || 0); }).slice(0, 4);
-    if (!quotes.length) { setHtml('quoteCards', '<div class="panel" style="padding:20px;color:#849198;font-size:11px">No current GMP quotes were returned by the source. Refresh later to check for an update.</div>'); return; }
+    if (!quotes.length) { setHtml('quoteCards', '<div class="panel" style="padding:20px;color:#849198;font-size:11px">No current GMP quotes are available. Refresh later to check for an update.</div>'); return; }
     setHtml('quoteCards', quotes.map(function (quote) {
       var ipo = quote._ipo;
       return '<article class="quote-card" ' + (ipo ? 'data-open-key="' + esc(keyFor(ipo)) + '"' : '') + '><div class="quote-card-top"><b class="quote-company">' + esc(quote.name) + '</b><span class="quote-status ' + (ipo ? statusClass(ipo) : '') + '">' + esc(quoteStatus(ipo)) + '</span></div><div class="quote-amount"><strong>' + esc(formatMoney(quote.price)) + '</strong><span>GMP</span></div><div class="quote-meta"><span>Reported quote</span><b>' + esc(formatPercent(quote.percentage, true)) + '</b></div></article>';
@@ -210,13 +210,13 @@
     setHtml('ipoRows', rows.length ? rows.join('') : emptyRow(9, search ? 'No IPOs match your search and filters.' : 'No IPOs are available for this filter.'));
   }
   function renderGmp() {
-    setText('gmpSourceCount', state.quotes.length + ' source quote' + (state.quotes.length === 1 ? '' : 's'));
-    setText('gmpPageUpdated', 'Source checked ' + whenChecked(state.quotePayload && state.quotePayload.checked_at));
+    setText('gmpSourceCount', state.quotes.length + ' reported quote' + (state.quotes.length === 1 ? '' : 's'));
+    setText('gmpPageUpdated', 'Quotes checked ' + whenChecked(state.quotePayload && state.quotePayload.checked_at));
     var rows = state.quotes.slice().map(function (quote) {
       var ipo = quote._ipo;
-      return '<tr><td>' + (ipo ? issueCell(ipo) : '<div class="issue-name"><span class="company-avatar">' + esc(String(quote.name || 'IPO').slice(0, 2).toUpperCase()) + '</span><span class="company-main"><b>' + esc(quote.name) + '</b><small>Listed on GMP source</small></span></div>') + '</td><td>' + esc(ipo ? segment(ipo) : '—') + '</td><td class="money">' + esc(ipo ? priceBand(ipo) : '—') + '</td><td><span class="gmp-value">' + esc(formatMoney(quote.price)) + '</span></td><td>' + (number(quote.percentage) == null ? '<span class="muted-value">Not reported</span>' : '<span class="gmp-percent ' + (number(quote.percentage) < 0 ? 'negative' : '') + '">' + esc(formatPercent(quote.percentage, true)) + '</span>') + '</td><td>' + (ipo ? statusPill(ipo) : '<span class="muted-value">Not in IPO feed</span>') + '</td><td>' + esc(whenChecked(state.quotePayload && state.quotePayload.checked_at)) + '</td><td>' + (ipo ? '<button class="subtle-link" data-open-key="' + esc(keyFor(ipo)) + '" type="button">Details →</button>' : '') + '</td></tr>';
+      return '<tr><td>' + (ipo ? issueCell(ipo) : '<div class="issue-name"><span class="company-avatar">' + esc(String(quote.name || 'IPO').slice(0, 2).toUpperCase()) + '</span><span class="company-main"><b>' + esc(quote.name) + '</b><small>GMP quote</small></span></div>') + '</td><td>' + esc(ipo ? segment(ipo) : '—') + '</td><td class="money">' + esc(ipo ? priceBand(ipo) : '—') + '</td><td><span class="gmp-value">' + esc(formatMoney(quote.price)) + '</span></td><td>' + (number(quote.percentage) == null ? '<span class="muted-value">Not reported</span>' : '<span class="gmp-percent ' + (number(quote.percentage) < 0 ? 'negative' : '') + '">' + esc(formatPercent(quote.percentage, true)) + '</span>') + '</td><td>' + (ipo ? statusPill(ipo) : '<span class="muted-value">Not in IPO feed</span>') + '</td><td>' + esc(whenChecked(state.quotePayload && state.quotePayload.checked_at)) + '</td><td>' + (ipo ? '<button class="subtle-link" data-open-key="' + esc(keyFor(ipo)) + '" type="button">Details →</button>' : '') + '</td></tr>';
     });
-    setHtml('gmpRows', rows.length ? rows.join('') : emptyRow(8, 'No GMP quotes are currently available from the public source.'));
+    setHtml('gmpRows', rows.length ? rows.join('') : emptyRow(8, 'No GMP quotes are currently available.'));
   }
   function renderCalendar() {
     var open = state.ipos.filter(function (ipo) { return ipoStatus(ipo) === 'open'; }).sort(function (a, b) { return dateSort(a.close_date, b.close_date); });
@@ -352,7 +352,7 @@
       if (ipoResult.status === 'rejected' && quoteResult.status === 'rejected') {
         setText('heroUpdated', 'Live feeds could not be reached. Try refresh again.');
       } else if (ipoResult.status === 'rejected') {
-        setText('heroUpdated', 'IPO feed unavailable. GMP source may still be available.');
+        setText('heroUpdated', 'IPO feed unavailable. GMP quotes may still be available.');
       } else if (quoteResult.status === 'rejected') {
         setText('heroUpdated', 'GMP feed unavailable. IPO details are still available.');
       }
@@ -404,9 +404,7 @@
     var gmp = gmpFor(ipo), gmpPercent = gmpPercentFor(ipo);
     setText('detailGmp', gmp == null ? 'Not reported' : formatMoney(gmp));
     setText('detailGmpPercent', formatPercent(gmpPercent, true));
-    setText('detailGmpTime', gmp == null ? 'No quote reported for this issue' : 'From the connected public quote source');
-    var gmpLink = el('detailGmpSource');
-    if (gmpLink) gmpLink.href = safeUrl((ipo._quote && ipo._quote.source_url) || 'https://greymarketipo.com/ipo-gmp-today');
+    setText('detailGmpTime', gmp == null ? 'No quote reported for this issue' : 'Reported quote · unofficial');
     var source = safeUrl(ipo.web_url || ipo.source_url || ipo.url || '');
     if (source) {
       try { if (/\bipoguru\.in$/i.test(new URL(source).hostname)) source = ''; } catch (_) { source = ''; }
@@ -474,8 +472,8 @@
       var cutoff = Date.now() - Number(state.range) * 24 * 60 * 60 * 1000;
       points = points.filter(function (point) { return Date.parse(point.timestamp) >= cutoff; });
     }
-    setText('chartCaption', state.remoteHistory ? 'Provider history with browser-observed updates where available.' : points.length > 1 ? 'Observed GMP quotes saved by this browser over time.' : points.length === 1 ? 'One GMP observation is available so far; new points appear as the source updates.' : 'No GMP history is available for this issue yet.');
-    if (!points.length) { target.innerHTML = '<div class="chart-empty">No GMP observations for this time range.<br>When the source reports a quote, this chart can begin recording it.</div>'; return; }
+    setText('chartCaption', state.remoteHistory ? 'Reported history with browser-observed updates where available.' : points.length > 1 ? 'Observed GMP quotes saved by this browser over time.' : points.length === 1 ? 'One GMP observation is available so far; new points appear as quotes update.' : 'No GMP history is available for this issue yet.');
+    if (!points.length) { target.innerHTML = '<div class="chart-empty">No GMP observations for this time range.<br>When a quote is reported, this chart can begin recording it.</div>'; return; }
     var W = 720, H = 220, left = 52, right = 18, top = 17, bottom = 34;
     var values = points.map(function (point) { return number(point.price); });
     var min = Math.min.apply(Math, values), max = Math.max.apply(Math, values);

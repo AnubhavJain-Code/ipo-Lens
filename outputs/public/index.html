@@ -95,12 +95,12 @@
     </section>
 
     <section class="page" id="page-gmp">
-      <div class="page-heading"><div><div class="eyebrow">GREY MARKET PREMIUM</div><h1>Reported GMP tracker</h1><p>Current GMP quotes and percentages collected from the public tracker. The site displays reported values and does not calculate GMP.</p></div><div class="heading-meta"><span class="source-badge">Source · GreyMarketIPO</span><span id="gmpPageUpdated">Source checked —</span></div></div>
-      <div class="gmp-callout"><div class="callout-icon">₹</div><div><b>Grey market quotes are unofficial.</b><span>They can differ across sources, move without notice and are not guaranteed listing prices.</span></div><a href="https://greymarketipo.com/ipo-gmp-today" target="_blank" rel="noopener noreferrer">Open source tracker ↗</a></div>
+      <div class="page-heading"><div><div class="eyebrow">GREY MARKET PREMIUM</div><h1>Reported GMP tracker</h1><p>Current GMP quotes and percentages are reported figures. They are unofficial and can change; IPO Lens does not calculate GMP.</p></div><div class="heading-meta"><span id="gmpPageUpdated">Quotes checked —</span></div></div>
+      <div class="gmp-callout"><div class="callout-icon">₹</div><div><b>Grey market quotes are unofficial.</b><span>They can change without notice and are not guaranteed listing prices.</span></div></div>
       <section class="panel directory-panel">
-        <div class="panel-heading gmp-table-heading"><div><div class="eyebrow">SOURCE QUOTES</div><h2>Available GMP reports</h2></div><button class="refresh-inline" id="gmpRefresh" type="button">↻ Refresh quotes</button></div>
-        <div class="table-wrap"><table class="data-table"><thead><tr><th>IPO / COMPANY</th><th>SEGMENT</th><th>PRICE BAND</th><th>REPORTED GMP</th><th>REPORTED GMP %</th><th>IPO STATUS</th><th>SOURCE CHECKED</th><th></th></tr></thead><tbody id="gmpRows"><tr><td colspan="8" class="empty-cell">Loading GMP reports…</td></tr></tbody></table></div>
-        <div class="panel-footer"><span id="gmpSourceCount">— source quotes</span><span>Missing quotes are shown as “Not reported”.</span></div>
+        <div class="panel-heading gmp-table-heading"><div><div class="eyebrow">REPORTED QUOTES</div><h2>Available GMP reports</h2></div><button class="refresh-inline" id="gmpRefresh" type="button">↻ Refresh quotes</button></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>IPO / COMPANY</th><th>SEGMENT</th><th>PRICE BAND</th><th>REPORTED GMP</th><th>REPORTED GMP %</th><th>IPO STATUS</th><th>QUOTE UPDATED</th><th></th></tr></thead><tbody id="gmpRows"><tr><td colspan="8" class="empty-cell">Loading GMP reports…</td></tr></tbody></table></div>
+        <div class="panel-footer"><span id="gmpSourceCount">— reported quotes</span><span>Missing quotes are shown as “Not reported”.</span></div>
       </section>
     </section>
 
@@ -122,12 +122,12 @@
     </section>
   </main>
 
-  <footer class="site-footer"><div class="footer-brand"><span class="brand-mark small" aria-hidden="true"><i></i><i></i><i></i></span><b>IPO LENS</b></div><p>Market information for general reference. GMP is unofficial and not a guaranteed listing price.</p><div class="footer-links"><a href="https://greymarketipo.com/ipo-gmp-today" target="_blank" rel="noopener noreferrer">GMP quote source ↗</a><a href="https://ipoalerts.in/" target="_blank" rel="noopener noreferrer">GMP history source ↗</a></div></footer>
+  <footer class="site-footer"><div class="footer-brand"><span class="brand-mark small" aria-hidden="true"><i></i><i></i><i></i></span><b>IPO LENS</b></div><p>Market information for general reference. GMP is unofficial and not a guaranteed listing price.</p><div class="footer-links"><a href="#guide" data-page="guide">How to read GMP →</a></div></footer>
 
   <dialog id="ipoDetails" class="detail-dialog" aria-labelledby="detailName">
     <div class="detail-dialog-inner">
       <div class="detail-topline"><div><div class="eyebrow">IPO PROFILE</div><h2 id="detailName"></h2><div class="detail-tags" id="detailTags"></div></div><button class="close-button" id="closeDetails" type="button" aria-label="Close details">×</button></div>
-      <section class="detail-gmp-hero"><div><span>REPORTED GREY MARKET PREMIUM</span><strong id="detailGmp">—</strong><small id="detailGmpTime">No quote reported</small></div><div class="detail-gmp-percent" id="detailGmpPercent">—</div><a id="detailGmpSource" href="https://greymarketipo.com/ipo-gmp-today" target="_blank" rel="noopener noreferrer">Quote source ↗</a></section>
+      <section class="detail-gmp-hero"><div><span>REPORTED GREY MARKET PREMIUM</span><strong id="detailGmp">—</strong><small id="detailGmpTime">No quote reported</small></div><div class="detail-gmp-percent" id="detailGmpPercent">—</div></section>
       <div class="detail-tabs" role="tablist" aria-label="IPO details"><button class="detail-tab active" data-detail-tab="overview" type="button">Overview</button><button class="detail-tab" data-detail-tab="terms" type="button">Issue terms</button><button class="detail-tab" data-detail-tab="subscription" type="button">Subscription</button><button class="detail-tab" data-detail-tab="valuation" type="button">Valuation & risks</button><button class="detail-tab" data-detail-tab="trend" type="button">GMP trend</button></div>
       <section class="detail-panel active" data-detail-panel="overview"><div class="detail-section-title"><div><div class="eyebrow">COMPANY & ISSUE</div><h3>At a glance</h3></div></div><div class="detail-grid" id="detailOverview"></div><div class="detail-section-title"><div><div class="eyebrow">ISSUE TIMELINE</div><h3>Key dates</h3></div></div><div class="timeline" id="detailTimeline"></div><a class="source-page-link" id="detailSource" target="_blank" rel="noopener noreferrer">Open source issue page ↗</a></section>
       <section class="detail-panel" data-detail-panel="terms"><div class="detail-section-title"><div><div class="eyebrow">OFFER STRUCTURE</div><h3>Issue terms</h3></div></div><div class="detail-grid" id="detailTerms"></div><div class="info-note">Use the official offer document to confirm the final price band, issue size, lot size and application rules.</div></section>
