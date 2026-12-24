@@ -49,8 +49,8 @@
             <button class="refresh" id="refreshData" type="button">↻ Refresh</button>
           </div>
         </div>
-        <div class="table-scroll"><table><thead><tr><th>IPO</th><th>SEGMENT</th><th>OPEN DATE</th><th>PRICE BAND</th><th>GMP</th><th>GMP %</th><th>STATUS</th><th>QUOTE UPDATED</th></tr></thead><tbody id="ipoRows"></tbody></table></div>
-        <div class="table-foot"><span class="table-state" id="lastUpdated">Connecting to the live data feed…</span><span class="table-note">GMP is unofficial and can vary by source. It is not a guaranteed listing price.</span></div>
+        <div class="table-scroll"><table><thead><tr><th>IPO</th><th>SEGMENT</th><th>OPEN DATE</th><th>PRICE BAND</th><th>GMP</th><th>GMP %</th><th>STATUS</th><th>SOURCE CHECKED</th></tr></thead><tbody id="ipoRows"></tbody></table></div>
+        <div class="table-foot"><span class="table-state" id="lastUpdated">Connecting to the live data feed…</span><span class="table-note">Grey market quotes are unofficial, can vary by source, and are not guaranteed listing prices. “Source checked” is when this tracker last read the public quote page.</span></div>
       </section>
     </section>
 
@@ -82,7 +82,7 @@
     </div>
   </dialog>
 
-  <footer><div>IPO Lens shows third-party market information for general reference. GMP is unofficial and is not a guaranteed listing price.</div><div class="credit"><a href="https://www.ipoguru.in/" target="_blank" rel="noopener noreferrer">IPO data by IPO Guru</a> · <a href="https://ipoalerts.in/" target="_blank" rel="noopener noreferrer">GMP history by IPOAlerts</a></div></footer>
+  <footer><div>IPO Lens shows third-party market information for general reference. GMP is unofficial and is not a guaranteed listing price.</div><div class="credit"><a href="https://greymarketipo.com/ipo-gmp-today" target="_blank" rel="noopener noreferrer">GMP quotes by GreyMarketIPO</a> · <a href="https://ipoalerts.in/" target="_blank" rel="noopener noreferrer">GMP history by IPOAlerts</a></div></footer>
 
   <script>
     const HISTORY_KEY = 'ipo-lens-gmp-history-v1';
@@ -130,15 +130,31 @@
 
     function ipoSegment(ipo) {
       const labels = [ipo.type, ipo.sub_type, ipo.category, ipo.segment].filter(Boolean).join(' ').toLowerCase();
-      return /\b(sme|small\s*(and|&)?\s*medium|nse\s*emerge|bse\s*sme)\b/.test(labels) ? 'sme' : 'mainboard';
+      return /\b(sme|small\s*(and|&)\s*medium|nse\s*emerge|bse\s*sme)\b/.test(labels) ? 'sme' : 'mainboard';
     }
 
     function setFeedState(state, message='') {
       const dot = document.querySelector('#feedDot');
       dot.className = `feed-dot${state === 'live' ? ' live' : state === 'error' ? ' error' : ''}`;
-      document.querySelector('#feedText').textContent = state === 'live' ? 'Live' : state === 'error' ? 'Update issue' : 'Connecting';
-      document.querySelector('#heroStatus').textContent = state === 'live' ? 'Live data' : state === 'error' ? 'Update issue' : 'Connecting';
+      document.querySelector('#feedText').textContent = state === 'live' ? 'Live' : state === 'partial' ? 'GMP unavailable' : state === 'error' ? 'Update issue' : 'Connecting';
+      document.querySelector('#heroStatus').textContent = state === 'live' ? 'Live data' : state === 'partial' ? 'GMP unavailable' : state === 'error' ? 'Update issue' : 'Connecting';
       if (message) document.querySelector('#heroUpdated').textContent = message;
+    }
+
+    function sourceName(value) {
+      return String(value || '').toLowerCase()
+        .replace(/\b(private|limited|ltd|pvt|ipo|company|co)\b/g, ' ')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function mergeGmpQuotes(items, payload) {
+      const sourceQuotes = payload && Array.isArray(payload.data) ? payload.data : [];
+      const quotes = new Map(sourceQuotes.map(quote => [sourceName(quote.name), quote]));
+      const checkedAt = payload?.checked_at ? new Date(payload.checked_at).toLocaleString('en-IN', {dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}) : '';
+      return items.map(ipo => {
+        const quote = quotes.get(sourceName(ipo.display_name || ipo.name));
+        return {...ipo, gmp:quote ? {price:quote.price, percentage:quote.percentage, updated_at:payload.checked_at || null, updated_at_label:checkedAt ? `Checked ${checkedAt} IST` : null, source:quote.source || payload.source, source_url:quote.source_url || payload.source_url} : {}};
+      });
     }
 
     function renderMarket() {
@@ -148,21 +164,22 @@
         const gmp = ipo.gmp || {};
         const amount = gmp.price == null ? null : Number(gmp.price);
         const pct = gmp.percentage == null || gmp.percentage === '' ? '—' : `${Number(gmp.percentage) > 0 ? '+' : ''}${String(gmp.percentage).replace('%','')}%`;
-        const pctClass = Number(String(gmp.percentage).replace('%','')) < 0 ? ' negative' : '';
+        const pctClass = Number(gmp.percentage) < 0 ? ' negative' : '';
         const status = String(ipo.status || '—').toLowerCase();
         const segment = ipoSegment(ipo);
         return `<tr><td><button type="button" class="ipo-name" data-ipo-index="${ipos.indexOf(ipo)}" aria-label="View full details for ${esc(ipo.display_name || ipo.name)}">${esc(ipo.display_name || ipo.name)}</button></td><td><span class="segment${segment === 'sme' ? ' sme' : ''}">${segment === 'sme' ? 'SME' : 'Mainboard'}</span></td><td>${esc(ipo.open_date)}</td><td>${esc(ipo.price_band ? (/₹/.test(ipo.price_band) ? ipo.price_band : `₹${ipo.price_band}`) : '—')}</td><td class="gmp-value${amount != null && amount < 0 ? ' negative' : ''}">${esc(money(gmp.price))}</td><td><span class="gmp-pct${pctClass}">${esc(pct)}</span></td><td><span class="status${status === 'upcoming' ? ' upcoming' : ''}">${esc(status.toUpperCase())}</span></td><td>${esc(gmp.updated_at_label || gmp.updated_at || '—')}</td></tr>`;
       }).join('');
       document.querySelector('#ipoRows').innerHTML = rows || `<tr><td colspan="8">${isLive ? 'No IPOs match this filter.' : feedMessage ? 'The live feed is temporarily unavailable.' : 'Loading live IPO data…'}</td></tr>`;
       document.querySelector('#ipoCount').textContent = String(ipos.length).padStart(2,'0');
-      const quotes = ipos.map(ipo => Number(ipo.gmp?.price)).filter(Number.isFinite);
+      const quotes = ipos.map(ipo => ipo.gmp?.price).filter(value => value != null && value !== '').map(Number).filter(Number.isFinite);
       document.querySelector('#highestGmp').textContent = quotes.length ? money(Math.max(...quotes)) : '—';
       const refreshed = new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
-      const statusText = isLive ? `Updated ${refreshed}` : feedMessage ? 'Showing last loaded quotes · refresh failed' : 'Connecting to the live data feed…';
+      const statusText = isLive ? `Tracker refreshed ${refreshed}` : feedMessage ? 'Showing last loaded quotes · refresh failed' : 'Connecting to the live data feed…';
       document.querySelector('#lastUpdated').textContent = statusText;
       if (isLive) {
-        document.querySelector('#heroUpdated').textContent = `Last refreshed ${refreshed}`;
-        setFeedState('live');
+        const hasQuote = quotes.length > 0;
+        document.querySelector('#heroUpdated').textContent = hasQuote ? `Last refreshed ${refreshed}` : `IPO list checked ${refreshed} · no GMP quotes available`;
+        setFeedState(hasQuote ? 'live' : 'partial');
       } else if (feedMessage) setFeedState('error', 'Could not refresh quotes. Try again shortly.');
       drawCalendar();
     }
@@ -239,12 +256,13 @@
       document.querySelector('#detailName').textContent=ipo.display_name||ipo.name||'IPO details';
       document.querySelector('#detailMeta').textContent=[ipo.type,ipo.sub_type,ipo.status].filter(Boolean).join(' · ')||'IPO';
       const priceBand=ipo.price_band?(/₹/.test(ipo.price_band)?ipo.price_band:`₹${ipo.price_band}`):null;
-      const fields=[['Status',ipo.status],['Sector',ipo.sector],['Industry',ipo.industry],['Open date',ipo.open_date],['Close date',ipo.close_date],['Allotment date',ipo.allotment_date],['Listing date',ipo.listing_date],['Price band',priceBand],['Issue price',ipo.issue_price==null?null:money(ipo.issue_price)],['Issue size',ipo.issue_size],['Lot size',ipo.lot_size],['Minimum investment',ipo.min_investment==null?null:money(ipo.min_investment)],['Subscription',ipo.subscription_total==null?null:`${ipo.subscription_total}×`],['Reported GMP',g.price==null?null:money(g.price)],['GMP change',g.percentage==null?null:`${g.percentage}%`],['Estimated listing price',g.estimated_listing_price==null?null:money(g.estimated_listing_price)],['GMP updated',g.updated_at_label||g.updated_at],['Listing price',ipo.listing_price==null?null:money(ipo.listing_price)],['Listing gain',ipo.listing_gain_percent==null?null:`${ipo.listing_gain_percent}%`],['Current market price',ipo.cmp==null?null:money(ipo.cmp)],['Current gain',ipo.current_gain_percent==null?null:`${ipo.current_gain_percent}%`]];
-      document.querySelector('#detailGrid').innerHTML=fields.map(([label,value])=>`<div class="detail-item${['Reported GMP','GMP change'].includes(label)?' highlight':''}"><span>${esc(label)}</span><b>${esc(shownValue(value))}</b></div>`).join('');
+      const fields=[['Status',ipo.status],['Sector',ipo.sector],['Industry',ipo.industry],['Open date',ipo.open_date],['Close date',ipo.close_date],['Allotment date',ipo.allotment_date],['Listing date',ipo.listing_date],['Price band',priceBand],['Issue price',ipo.issue_price==null?null:money(ipo.issue_price)],['Issue size',ipo.issue_size],['Lot size',ipo.lot_size],['Minimum investment',ipo.min_investment==null?null:money(ipo.min_investment)],['Subscription',ipo.subscription_total==null?null:`${ipo.subscription_total}×`],['Reported GMP',g.price==null?null:money(g.price)],['GMP change',g.percentage==null?null:`${g.percentage}%`],['Estimated listing price',g.estimated_listing_price==null?null:money(g.estimated_listing_price)],['Source checked',g.updated_at_label||g.updated_at],['Listing price',ipo.listing_price==null?null:money(ipo.listing_price)],['Listing gain',ipo.listing_gain_percent==null?null:`${ipo.listing_gain_percent}%`],['Current market price',ipo.cmp==null?null:money(ipo.cmp)],['Current gain',ipo.current_gain_percent==null?null:`${ipo.current_gain_percent}%`]];
+      document.querySelector('#detailGrid').innerHTML=fields.map(([label,value])=>`<div class="detail-item${label==='Reported GMP'?' highlight':''}"><span>${esc(label)}</span><b>${esc(shownValue(value))}</b></div>`).join('');
       const source=document.querySelector('#detailSource');
       let safeUrl='';
-      try{const url=new URL(ipo.web_url);if(url.protocol==='https:'&&['ipoguru.in','www.ipoguru.in'].includes(url.hostname))safeUrl=url.href;}catch{}
+      try{const url=new URL(g.source_url||ipo.web_url);if(url.protocol==='https:'&&['ipoguru.in','www.ipoguru.in','greymarketipo.com','www.greymarketipo.com'].includes(url.hostname))safeUrl=url.href;}catch{}
       source.href=safeUrl||'https://www.ipoguru.in/';
+      source.textContent=g.source==='GreyMarketIPO'?'GMP quote source: GreyMarketIPO ↗':'Open IPO details source ↗';
       renderGmpChart(ipo);
       document.querySelector('#ipoDetails').showModal();
       loadGmpHistory(ipo);
@@ -258,7 +276,16 @@
         const payload=await response.json();
         if(!response.ok)throw new Error(payload.message||payload.error||'Feed unavailable');
         if(!payload.success||!Array.isArray(payload.data))throw new Error(payload.message||'Unexpected response from feed');
-        ipos=payload.data.filter(ipo=>['open','upcoming'].includes(String(ipo.status||'').toLowerCase()));
+        let gmpPayload=null;
+        try {
+          const gmpResponse=await fetch('/api/gmp-quotes',{cache:'no-store'});
+          const candidate=await gmpResponse.json();
+          if(gmpResponse.ok&&candidate.success&&Array.isArray(candidate.data))gmpPayload=candidate;
+          else console.info('The public GMP quote feed is unavailable; showing any GMP values from the IPO list.',candidate.error||gmpResponse.status);
+        } catch(error) {
+          console.info('The public GMP quote feed is unavailable; showing any GMP values from the IPO list.',error.message);
+        }
+        ipos=mergeGmpQuotes(payload.data.filter(ipo=>['open','upcoming'].includes(String(ipo.status||'').toLowerCase())),gmpPayload);
         recordQuoteHistory(ipos);
         isLive=true;
         feedMessage='';
