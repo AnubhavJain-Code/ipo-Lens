@@ -215,7 +215,7 @@ export default {
       if (!upstream.ok || payload.success === false) {
         return json({ error: payload.message || `IPO data provider returned HTTP ${upstream.status}.` }, 502);
       }
-      const data = { success: true, count: Array.isArray(payload.data) ? payload.data.length : 0, data: Array.isArray(payload.data) ? payload.data : [] };
+      const data = { success: true, count: Array.isArray(payload.data) ? payload.data.length : 0, checked_at: new Date().toISOString(), data: Array.isArray(payload.data) ? payload.data : [] };
       const response = new Response(JSON.stringify(data), {
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}` }
       });
