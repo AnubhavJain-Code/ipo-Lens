@@ -7,3 +7,104 @@
 @media(max-width:760px){.topbar{height:64px}.topbar-inner{padding:0 15px;gap:12px}.brand{font-size:14px}.brand-mark{width:28px;height:28px}.main-nav{display:none;position:absolute;top:63px;left:0;right:0;height:auto;padding:9px 14px 13px;background:white;border-bottom:1px solid var(--line);box-shadow:0 10px 18px rgba(20,47,46,.06);flex-wrap:wrap}.main-nav.open{display:flex}.nav-link{height:35px;padding:0 10px;font-size:11px}.top-actions{margin-left:auto;gap:7px}.connection{font-size:9px}.refresh-button{height:34px;padding:0 9px;font-size:10px}.refresh-button span:last-child{display:none}.menu-button{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:14px}.site-shell{padding:15px 14px 42px}.welcome-band{min-height:unset;padding:27px 22px;display:block;border-radius:19px}.welcome-band h1{font-size:34px}.welcome-band p{font-size:12px;max-width:440px}.welcome-side{width:100%;margin-top:23px;padding:13px 14px}.clock-date{margin-top:12px;font-size:16px}.welcome-side>p{margin-bottom:10px}.update-sources{grid-template-columns:1fr 1fr;gap:10px}.update-sources div{display:block}.update-sources b{display:block;margin-top:2px}.welcome-orbit{display:none}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 32px}.metric-card{min-height:102px;padding:13px}.metric-card strong{font-size:23px}.section-block{margin-bottom:31px}.section-heading{align-items:flex-start}.section-heading h2{font-size:19px}.section-heading p{font-size:10px;max-width:300px}.outline-button{height:34px;padding:0 9px;font-size:9px}.quote-rail{gap:9px}.quote-card{min-height:130px;padding:13px}.quote-company{font-size:10px}.quote-amount{margin-top:16px}.quote-amount strong{font-size:20px}.quote-meta{font-size:8px}.section-heading>.outline-button{align-self:flex-end}.overview-grid{gap:11px}.panel-heading{padding:15px 14px 0}.data-table th{padding:0 10px;font-size:8px}.data-table td{padding:9px 10px;font-size:10px}.panel-footer{font-size:9px;padding:10px 13px}.milestone-list{padding:0 14px}.research-banner{align-items:flex-start;flex-wrap:wrap;margin-top:24px}.research-banner>div:nth-child(2){min-width:calc(100% - 55px)}.research-banner .text-button{margin-left:45px}.page-heading{display:block;margin:8px 0 19px}.page-heading h1{font-size:28px}.page-heading p{font-size:11px}.heading-meta{margin-top:12px;align-items:flex-start;flex-direction:row;flex-wrap:wrap}.directory-toolbar{align-items:flex-start;flex-direction:column;padding:12px}.directory-search{width:100%}.secondary-toolbar{align-items:center;flex-direction:row;overflow:auto}.filter-group{flex-wrap:nowrap;white-space:nowrap}.filter-button{height:29px;padding:0 9px}.result-count{white-space:nowrap}.gmp-callout{align-items:flex-start;flex-wrap:wrap;padding:12px}.gmp-callout>div:nth-child(2){min-width:calc(100% - 50px)}.gmp-callout a{margin-left:45px}.calendar-columns{grid-template-columns:1fr;gap:11px}.calendar-all-panel .panel-heading{align-items:flex-start;flex-direction:column}.three-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.three-metrics .metric-card{padding:11px 9px;min-height:95px}.three-metrics .metric-top{font-size:7px}.three-metrics .metric-icon{width:22px;height:22px}.three-metrics .metric-card strong{font-size:20px}.three-metrics .metric-card small{font-size:8px}.guide-layout{grid-template-columns:1fr}.guide-cards{gap:9px}.guide-card{padding:14px}.guide-card h3{font-size:12px}.guide-card p{font-size:9px}.guide-aside{display:grid;grid-template-columns:1fr 1fr}.site-footer{padding:18px 14px 25px;display:grid;grid-template-columns:1fr auto;gap:9px}.site-footer p{grid-row:2;grid-column:1 / -1}.footer-links{grid-column:1 / -1;flex-wrap:wrap;gap:12px}.detail-dialog{width:calc(100vw - 12px);max-height:94vh;border-radius:14px}.detail-dialog-inner{max-height:94vh;padding:16px}.detail-topline h2{font-size:20px}.detail-gmp-hero{gap:9px;padding:12px}.detail-gmp-hero strong{font-size:21px}.detail-gmp-percent{font-size:15px;padding:7px}.detail-tabs{margin-left:-2px;margin-right:-2px}.detail-tab{padding:8px 10px}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-title{align-items:flex-start;flex-direction:column}.guide-aside{grid-template-columns:1fr}}
 @media(max-width:430px){.welcome-band{padding:24px 17px}.welcome-band h1{font-size:30px}.welcome-actions{gap:13px}.primary-button{padding:0 12px;font-size:10px}.welcome-actions .text-button{font-size:10px}.quote-rail{grid-template-columns:1fr 1fr}.quote-card{min-height:126px;padding:11px}.quote-company{font-size:9px}.quote-status{font-size:7px;padding:3px 5px}.quote-amount{gap:5px}.quote-amount strong{font-size:18px}.quote-amount span{font-size:9px}.quote-meta{font-size:7px}.section-heading{gap:8px}.section-heading p{max-width:210px}.outline-button{font-size:8px;padding:0 7px}.metric-grid{gap:7px}.metric-card{padding:11px}.metric-top{font-size:8px}.metric-card strong{font-size:21px}.guide-cards{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr 1fr}.detail-gmp-hero{flex-wrap:wrap}.detail-gmp-hero>div:first-child{min-width:calc(100% - 80px)}.detail-gmp-hero a{width:100%}.panel-heading h2{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Readability pass: larger type throughout the dashboard and detail views. */
+body{font-size:16px}
+.nav-link{font-size:14px}
+.connection{font-size:12px}
+.refresh-button{font-size:13px}
+.eyebrow{font-size:11px}
+.welcome-band p{font-size:15px}
+.welcome-actions .primary-button,.welcome-actions .text-button{font-size:13px}
+.market-clock{font-size:10px}
+.market-clock b{font-size:11px}
+.clock-date{font-size:21px}
+.welcome-side>p,.update-sources div{font-size:11px}
+.metric-top{font-size:10px}
+.metric-card strong{font-size:30px}
+.metric-card small{font-size:12px}
+.section-heading h2{font-size:24px}
+.section-heading p{font-size:14px}
+.outline-button,.subtle-link{font-size:13px}
+.quote-company{font-size:14px}
+.quote-status,.status-pill{font-size:10px}
+.quote-amount strong{font-size:27px}
+.quote-amount span{font-size:13px}
+.quote-meta{font-size:11px}
+.panel-heading h2{font-size:19px}
+.data-table th{font-size:11px;height:45px}
+.data-table td{font-size:13px;height:60px}
+.company-avatar{font-size:12px;width:32px;height:32px}
+.company-main button{font-size:13px}
+.company-main small{font-size:10px}
+.segment-label{font-size:12px}
+.gmp-percent{font-size:12px}
+.muted-value{font-size:12px}
+.status-pill{font-size:10px}
+.panel-footer{font-size:11px}
+.milestone-copy b{font-size:12px}
+.milestone-copy span,.milestone-kind{font-size:10px}
+.milestone-date b{font-size:15px}
+.milestone-date span{font-size:9px}
+.research-banner b{font-size:13px}
+.research-banner p{font-size:12px}
+.page-heading h1{font-size:35px}
+.page-heading p{font-size:14px}
+.heading-meta,.data-badge,.source-badge{font-size:12px}
+.filter-button{font-size:12px}
+.directory-search input{font-size:13px}
+.result-count{font-size:12px}
+.refresh-inline{font-size:12px}
+.gmp-callout b{font-size:13px}
+.gmp-callout span,.gmp-callout a{font-size:12px}
+.calendar-card-main button{font-size:13px}
+.calendar-card-main span{font-size:11px}
+.calendar-card-side b{font-size:12px}
+.calendar-card-side span{font-size:10px}
+.guide-feature h2{font-size:22px}
+.guide-feature p{font-size:13px}
+.guide-links button{font-size:12px}
+.guide-card h3{font-size:15px}
+.guide-card p,.aside-card ul,.disclaimer-card p{font-size:12px}
+.aside-card h3{font-size:17px}
+.disclaimer-card>b{font-size:13px}
+.site-footer p,.footer-links a{font-size:11px}
+.detail-topline h2{font-size:27px}
+.detail-gmp-hero span{font-size:10px}
+.detail-gmp-hero strong{font-size:28px}
+.detail-gmp-hero small,.detail-gmp-hero a{font-size:11px}
+.detail-gmp-percent{font-size:22px}
+.detail-tab{font-size:12px}
+.detail-section-title h3{font-size:19px}
+.detail-field span{font-size:9px}
+.detail-field b{font-size:13px}
+.timeline-item span{font-size:9px}
+.timeline-item b{font-size:12px}
+.source-page-link,.detail-copy,.info-note,.risk-note p{font-size:12px}
+.risk-note b{font-size:12px}
+.subscription-label{font-size:12px}
+.subscription-big{font-size:35px}
+.subscription-scale,.range-tabs button{font-size:10px}
+.trend-title p,.chart-note{font-size:11px}
+.chart-empty{font-size:12px}
+
+@media(max-width:760px){
+  .nav-link{font-size:12px}
+  .welcome-band p{font-size:14px}
+  .section-heading h2{font-size:21px}
+  .section-heading p{font-size:12px}
+  .outline-button{font-size:11px}
+  .quote-company{font-size:12px}
+  .quote-amount strong{font-size:23px}
+  .quote-amount span{font-size:11px}
+  .quote-meta{font-size:10px}
+  .data-table th{font-size:10px}
+  .data-table td{font-size:12px}
+  .company-main button{font-size:12px}
+  .page-heading h1{font-size:30px}
+  .page-heading p{font-size:12px}
+  .guide-card h3{font-size:14px}
+  .guide-card p{font-size:11px}
+  .detail-tab{font-size:11px}
+  .detail-field b{font-size:12px}
+}
