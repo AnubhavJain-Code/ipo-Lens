@@ -67,7 +67,11 @@ async function getGmpPercentage(symbol, env, cache, origin, ctx) {
     const html = await upstream.text();
     const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
     const title = titleMatch ? htmlText(titleMatch[1]) : '';
-    const quoteMatch = title.match(/GMP\s*:\s*₹\s*[-−]?\s*[\d,]+(?:\.\d+)?\s*\(\s*([-+]?\d+(?:\.\d+)?)\s*%\s*\)/i);
+    const descriptionTag = html.match(/<meta\b(?=[^>]*\bname=["']description["'])[^>]*>/i);
+    const descriptionMatch = descriptionTag ? descriptionTag[0].match(/\bcontent=["']([^"']*)["']/i) : null;
+    const description = descriptionMatch ? htmlText(descriptionMatch[1]) : '';
+    const detailText = `${title} ${description}`;
+    const quoteMatch = detailText.match(/GMP\s*:?\s*₹\s*[-−]?\s*[\d,]+(?:\.\d+)?\s*\(\s*([-+]?\d+(?:\.\d+)?)\s*%\s*\)/i);
     const percentage = quoteMatch ? Number(quoteMatch[1]) : null;
     const result = {percentage: Number.isFinite(percentage) ? percentage : null};
     if (result.percentage == null) return null;
