@@ -53,7 +53,7 @@ function parseGmpTable(html) {
 }
 
 async function getGmpPercentage(symbol, env, cache, origin, ctx) {
-  const cacheKey = new Request(new URL(`/__ipo_lens_api_cache/greymarketipo-detail/${encodeURIComponent(symbol)}`, origin));
+  const cacheKey = new Request(new URL(`/__ipo_lens_api_cache/greymarketipo-detail-v2/${encodeURIComponent(symbol)}`, origin));
   const cached = await cache.match(cacheKey);
   if (cached) {
     try { return (await cached.json()).percentage ?? null; } catch { /* refetch a corrupt cache entry */ }
@@ -86,7 +86,7 @@ async function getGmpPercentage(symbol, env, cache, origin, ctx) {
 }
 
 async function getGreyMarketIpoQuotes(env, cache, origin, ctx) {
-  const cacheKey = new Request(new URL('/__ipo_lens_api_cache/greymarketipo-quotes', origin));
+  const cacheKey = new Request(new URL('/__ipo_lens_api_cache/greymarketipo-quotes-v2', origin));
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
   try {
