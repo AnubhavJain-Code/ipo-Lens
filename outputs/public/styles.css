@@ -108,3 +108,17 @@ body{font-size:16px}
   .detail-tab{font-size:11px}
   .detail-field b{font-size:12px}
 }
+
+/* Keep the IPO identity visible while mobile users swipe across table data. */
+@media(max-width:760px){
+  .table-wrap{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;}
+  .data-table th:first-child,.data-table td:first-child{position:sticky;left:0;}
+  .data-table th:first-child{z-index:5;background:#f5f8f6;box-shadow:7px 0 10px -9px rgba(20,47,46,.4);}
+  .data-table td:first-child{z-index:2;background:#fff;box-shadow:7px 0 10px -9px rgba(20,47,46,.4);}
+  .data-table tbody tr:hover td:first-child{background:#f9fbfa;}
+  .compact-table{min-width:600px;}
+  #page-overview .table-panel .data-table{min-width:900px;}
+  #page-gmp .data-table{min-width:900px;}
+  #page-listed .data-table{min-width:980px;}
+  #page-calendar .calendar-all-panel .data-table{min-width:850px;}
+}
