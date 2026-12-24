@@ -86,7 +86,7 @@ async function getGmpPercentage(symbol, env, cache, origin, ctx) {
 }
 
 async function getGreyMarketIpoQuotes(env, cache, origin, ctx) {
-  const cacheKey = new Request(new URL('/__ipo_lens_api_cache/greymarketipo-quotes-v2', origin));
+  const cacheKey = new Request(new URL('/__ipo_lens_api_cache/greymarketipo-quotes-v3', origin));
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
   try {
@@ -95,25 +95,20 @@ async function getGreyMarketIpoQuotes(env, cache, origin, ctx) {
       headers: {'Accept': 'text/html'},
       signal: AbortSignal.timeout(12000)
     });
-    if (!upstream.ok) return json({error: `GMP source returned HTTP ${upstream.status}.`}, 502);
+    if (!upstream.ok) return json({error: `GMP quotes could not be refreshed (HTTP ${upstream.status}).`}, 502);
     const html = await upstream.text();
     const rows = parseGmpTable(html);
     const percentages = await Promise.all(rows.map(row => getGmpPercentage(row.symbol, env, cache, origin, ctx)));
     const checkedAt = new Date().toISOString();
-    const data = rows.map((row, index) => ({
-      ...row,
-      percentage: percentages[index],
-      source: 'GreyMarketIPO',
-      source_url: `https://greymarketipo.com/ipo-details/${encodeURIComponent(row.symbol)}`
-    }));
-    const payload = {success: true, count: data.length, checked_at: checkedAt, source: 'GreyMarketIPO', source_url: 'https://greymarketipo.com/ipo-gmp-today', data};
+    const data = rows.map((row, index) => ({name: row.name, price: row.price, percentage: percentages[index]}));
+    const payload = {success: true, count: data.length, checked_at: checkedAt, data};
     const response = new Response(JSON.stringify(payload), {
       headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${GMP_SOURCE_CACHE_SECONDS}`}
     });
     ctx.waitUntil(cache.put(cacheKey, response.clone()));
     return response;
   } catch (error) {
-    return json({error: 'Could not retrieve the GreyMarketIPO public tracker.', detail: error.message}, 502);
+    return json({error: 'Could not retrieve current GMP quotes.'}, 502);
   }
 }
 
@@ -152,7 +147,7 @@ export default {
       if (!/^[a-zA-Z0-9_-]{1,100}$/.test(identifier)) return json({ error: 'Invalid IPO identifier.' }, 400);
       if (!env.IPO_ALERTS_API_KEY) return json({ error: 'GMP history is not configured yet.' }, 503);
       const cache = caches.default;
-      const cacheKey = new Request(new URL(`/__ipo_lens_api_cache/gmp/${encodeURIComponent(identifier)}`, url.origin));
+      const cacheKey = new Request(new URL(`/__ipo_lens_api_cache/gmp-v2/${encodeURIComponent(identifier)}`, url.origin));
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
       try {
@@ -186,7 +181,6 @@ export default {
           data: payload.series.filter(point => point && point.timestamp && point.price != null)
             .map(point => ({ timestamp: point.timestamp, price: Number(point.price) }))
             .filter(point => Number.isFinite(Date.parse(point.timestamp)) && Number.isFinite(point.price)),
-          source: 'IPOAlerts',
           interval: payload.interval || 'daily'
         };
         const response = new Response(JSON.stringify(data), {
