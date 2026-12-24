@@ -3,327 +3,138 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Indian IPO calendar, reported grey market premium quotes, and quote history.">
-  <title>IPO Lens — IPO market dashboard</title>
-  <style>
-    :root{--paper:#f6f6f2;--surface:#fff;--ink:#17211d;--muted:#737c75;--line:#e6e9e3;--forest:#164a37;--forest-dark:#103727;--acid:#d7f36a;--orange:#d8643e;--green:#18744d;--red:#b84338;--shadow:0 18px 55px #18271d0b}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}a{color:inherit}header{position:sticky;top:0;z-index:5;background:var(--forest-dark);color:#f8fbf7;border-bottom:1px solid #ffffff14}.nav-wrap{max-width:1240px;margin:auto;min-height:72px;padding:0 28px;display:flex;align-items:center;gap:42px}.brand{font-size:19px;font-weight:850;letter-spacing:-.7px;text-decoration:none;white-space:nowrap}.brand span{color:var(--acid)}nav{display:flex;gap:8px;align-items:center;flex:1}.nav-link{appearance:none;border:0;background:transparent;color:#c1d0c6;padding:10px 13px;border-radius:8px;font-size:13px;font-weight:650}.nav-link:hover,.nav-link.active{color:white;background:#ffffff12}.header-side{display:flex;align-items:center;gap:14px}.feed-state{display:flex;align-items:center;gap:8px;color:#b9c9bf;font-size:11px;white-space:nowrap}.feed-dot{width:7px;height:7px;border-radius:50%;background:#f2bb58}.feed-dot.live{background:#9ee368;box-shadow:0 0 0 3px #9ee36820}.feed-dot.error{background:#ff7c6b}.header-refresh{border:1px solid #ffffff32;color:white;background:transparent;padding:8px 12px;border-radius:7px;font-size:12px;font-weight:700}.header-refresh:hover{background:#ffffff12}.shell{max-width:1240px;margin:auto;padding:0 28px 60px}.page{display:none}.page.active{display:block}.hero{padding:55px 0 34px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:end}.overline{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;font-weight:850;color:var(--forest)}.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(37px,5vw,60px);letter-spacing:-2px;line-height:1.01;margin:12px 0 13px;max-width:770px}.hero p{color:#667069;font-size:15px;max-width:640px;margin:0}.hero-aside{border-left:1px solid var(--line);padding-left:22px;color:var(--muted);font-size:11px;min-width:165px}.hero-aside strong{display:block;color:var(--ink);font-size:15px;margin-bottom:3px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:26px 0 14px}.section-head h2{font-size:20px;letter-spacing:-.5px;margin:4px 0 0}.section-head p{color:var(--muted);font-size:12px;margin:4px 0 0}.stat-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 22px}.stat{background:var(--surface);border:1px solid var(--line);padding:17px 19px;border-radius:10px;box-shadow:var(--shadow)}.stat-label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1.1px;font-weight:750}.stat strong{display:block;font-family:Georgia,serif;font-size:26px;line-height:1.2;margin-top:5px}.tracker{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}.tracker-top{padding:19px 20px 15px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line)}.tracker-top h2{margin:3px 0 0;font-size:17px;letter-spacing:-.3px}.tracker-label{color:var(--forest);font-size:9px;letter-spacing:1.55px;text-transform:uppercase;font-weight:850}.table-tools{display:flex;align-items:center;gap:7px}.filters{display:flex;gap:3px;background:#f2f4ef;padding:3px;border-radius:7px}.filters button{border:0;background:transparent;color:var(--muted);font-size:10px;font-weight:700;padding:7px 10px;border-radius:5px}.filters button.active{background:var(--forest);color:#fff}.search{width:180px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:11px;outline:none}.search:focus{border-color:var(--forest)}.refresh{border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 10px;color:var(--forest);font-size:11px;font-weight:750}.refresh:hover{background:#f4f7f2}.table-scroll{overflow:auto}table{width:100%;min-width:780px;border-collapse:collapse}th{text-align:left;background:#fafbf8;color:#7b837d;font-size:9px;letter-spacing:.8px;font-weight:800;padding:11px 14px;white-space:nowrap}td{padding:13px 14px;border-top:1px solid #eff1ed;font-size:11px;white-space:nowrap}tbody tr:hover{background:#fafbf7}.ipo-name{border:0;background:none;padding:0;text-align:left;color:var(--ink);font-size:11px;font-weight:780}.ipo-name:hover{color:var(--forest);text-decoration:underline;text-underline-offset:3px}.gmp-value{font-weight:850;color:var(--green)}.gmp-value.negative{color:var(--red)}.gmp-pct{font-variant-numeric:tabular-nums;color:#546159}.status{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:4px 7px;background:#edf3ec;color:var(--forest);font-size:8px;text-transform:uppercase;font-weight:850;letter-spacing:.4px}.status.upcoming{background:#f7f0e5;color:#8c5a24}.table-foot{padding:11px 17px 14px;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.table-note{max-width:700px}.table-state{font-variant-numeric:tabular-nums}.page-hero{padding:55px 0 24px;max-width:840px}.page-hero h1{font:500 clamp(38px,5vw,58px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-1.5px;margin:11px 0}.page-hero p{color:#667069;max-width:670px}.calendar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.calendar-card{background:white;border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:16px;box-shadow:var(--shadow)}.date-box{background:#f2f4ef;border-radius:8px;padding:9px 8px;text-align:center;color:var(--muted);font-size:9px;line-height:1.25;text-transform:uppercase;letter-spacing:.7px}.date-box strong{display:block;color:var(--ink);font:600 24px/1.1 Georgia,serif;letter-spacing:-1px;margin-bottom:3px}.calendar-info h3{margin:0 0 3px;font-size:13px}.calendar-info p{margin:0;color:var(--muted);font-size:10px}.calendar-right{text-align:right}.calendar-right strong{display:block;color:var(--forest);font-size:12px}.calendar-right span{color:var(--muted);font-size:9px}.calendar-open{border:0;background:none;padding:0;text-align:left}.learn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}.learn-card{background:white;border:1px solid var(--line);border-radius:11px;padding:22px;box-shadow:var(--shadow)}.learn-card .number{color:var(--orange);font:500 27px Georgia,serif}.learn-card h2{margin:7px 0 8px;font-size:17px;letter-spacing:-.3px}.learn-card p,.learn-card li{color:#667069;font-size:12px}.learn-card ul{padding-left:18px;margin:12px 0 0}.learn-card li{margin:7px 0}.wide-card{grid-column:1/-1;background:var(--forest);color:white}.wide-card .number{color:var(--acid)}.wide-card p,.wide-card li{color:#d2dfd6}.disclaimer-band{margin:16px 0 0;background:#f3eee3;border:1px solid #eae0ce;border-radius:9px;padding:15px 18px;color:#72624d;font-size:11px}.details-dialog{width:min(900px,calc(100% - 24px));max-width:none;max-height:88vh;border:1px solid var(--line);border-radius:14px;padding:0;background:var(--paper);color:var(--ink);box-shadow:0 30px 90px #0005}.details-dialog::backdrop{background:#11251ccc;backdrop-filter:blur(3px)}.details-scroll{max-height:88vh;overflow:auto;padding:23px}.details-titlebar{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.details-titlebar h2{font:500 30px/1.1 Georgia,serif;letter-spacing:-.7px;margin:7px 0 5px}.details-titlebar p{font-size:11px;color:var(--muted);margin:0}.close-detail{border:1px solid var(--line);border-radius:7px;background:white;padding:8px 11px;font-size:11px}.detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:19px 0}.detail-item{min-width:0;padding:11px;background:white;border:1px solid var(--line);border-radius:8px}.detail-item span{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.65px}.detail-item b{display:block;margin-top:4px;font-size:12px;overflow-wrap:anywhere}.detail-item.highlight{background:#edf4e8;border-color:#dbe8d3}.detail-item.highlight b{color:var(--forest);font-size:16px}.trend-card{background:white;border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}.trend-head{display:flex;justify-content:space-between;align-items:center;gap:16px}.trend-head h3{margin:0;font-size:14px}.trend-head p{margin:3px 0 0;color:var(--muted);font-size:10px}.range-tabs{display:flex;gap:3px;background:#f1f3ef;padding:3px;border-radius:6px}.range-tabs button{border:0;border-radius:4px;background:none;padding:6px 8px;color:var(--muted);font-size:9px;font-weight:750}.range-tabs button.active{background:var(--forest);color:white}.trend-chart{margin-top:12px;min-height:175px}.trend-chart svg{display:block;width:100%;height:auto;overflow:visible}.chart-grid{stroke:#e9ede7;stroke-width:1}.chart-axis{fill:#838b84;font-size:10px;font-family:inherit}.chart-line{fill:none;stroke:var(--forest);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.chart-area{fill:url(#chartFill)}.chart-point{fill:var(--orange);stroke:white;stroke-width:2}.chart-empty{min-height:150px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:11px;padding:20px}.chart-empty strong{display:block;color:var(--ink);font-size:13px;margin-bottom:4px}.chart-source-note{color:var(--muted);font-size:9px;margin:6px 0 0}.detail-source{display:inline-block;margin:7px 0 2px;color:var(--forest);font-size:11px;font-weight:750;text-decoration:underline;text-underline-offset:3px}footer{max-width:1240px;margin:0 auto;border-top:1px solid var(--line);padding:18px 28px 30px;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:20px}footer .credit{white-space:nowrap}footer a{color:var(--forest);font-weight:750}
-    @media(max-width:800px){.nav-wrap{gap:16px;padding:0 18px}.header-side{gap:8px}.feed-state{display:none}.shell{padding:0 18px 45px}.hero{padding-top:40px}.calendar-grid{grid-template-columns:1fr}.detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @media(max-width:600px){.nav-wrap{min-height:62px;flex-wrap:wrap;gap:4px;padding:9px 14px}.brand{margin-right:auto}.nav-link{padding:7px 8px;font-size:10px}.header-refresh{font-size:10px;padding:7px 9px}.shell{padding:0 14px 35px}.hero{grid-template-columns:1fr;padding:35px 0 20px;gap:12px}.hero h1{font-size:43px}.hero-aside{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;min-width:0}.stat-strip{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.tracker-top{align-items:flex-start;flex-direction:column;padding:16px}.table-tools{width:100%;flex-wrap:wrap}.search{flex:1;min-width:120px}.filters{order:0}.calendar-card{grid-template-columns:58px 1fr auto;padding:13px 11px;gap:10px}.calendar-right strong{font-size:10px}.learn-grid{grid-template-columns:1fr}.wide-card{grid-column:auto}.details-scroll{padding:16px}.details-titlebar h2{font-size:24px}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-head{align-items:flex-start;flex-direction:column}.range-tabs{align-self:flex-start}.chart-axis{font-size:9px}footer{display:block;padding:16px 14px 24px}footer .credit{margin-top:7px}}
-  </style>
-  <style>.segment{display:inline-flex;align-items:center;border-radius:99px;padding:4px 8px;background:#edf3ec;color:var(--forest);font-size:9px;font-weight:800;letter-spacing:.35px;text-transform:uppercase}.segment.sme{background:#f7f0e5;color:#8c5a24}.gmp-pct{display:inline-block;padding:4px 8px;border-radius:99px;background:#e5f4e8;color:#16623f;font-weight:850;font-variant-numeric:tabular-nums}.gmp-pct.negative{background:#fbe9e7;color:#a3332a}</style>
+  <meta name="description" content="IPO calendar, issue details, reported grey market premium quotes, listing performance and IPO research. Updated from live data feeds.">
+  <meta name="theme-color" content="#102a35">
+  <title>IPO Lens — IPO market intelligence</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
-  <header>
-    <div class="nav-wrap">
-      <a class="brand" href="#market" data-page="market">IPO <span>LENS</span></a>
-      <nav aria-label="Main navigation">
-        <button class="nav-link active" type="button" data-page="market">Market</button>
-        <button class="nav-link" type="button" data-page="calendar">IPO calendar</button>
-        <button class="nav-link" type="button" data-page="learn">IPO guide</button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#overview" data-page="overview" aria-label="IPO Lens home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>IPO<span class="brand-light">LENS</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-page="overview" type="button">Overview</button>
+        <button class="nav-link" data-page="ipos" type="button">IPOs</button>
+        <button class="nav-link" data-page="gmp" type="button">GMP tracker</button>
+        <button class="nav-link" data-page="calendar" type="button">Calendar</button>
+        <button class="nav-link" data-page="listed" type="button">Listed</button>
+        <button class="nav-link" data-page="guide" type="button">Research guide</button>
       </nav>
-      <div class="header-side">
-        <span class="feed-state"><i class="feed-dot" id="feedDot"></i><span id="feedText">Connecting</span></span>
-        <button class="header-refresh" type="button" id="headerRefresh">↻ Refresh</button>
+      <div class="top-actions">
+        <span class="connection"><i id="feedDot" class="feed-dot"></i><span id="feedText">Connecting</span></span>
+        <button class="icon-button mobile-search" id="focusSearch" type="button" aria-label="Search IPOs">⌕</button>
+        <button class="refresh-button" id="headerRefresh" type="button"><span aria-hidden="true">↻</span><span>Refresh</span></button>
+        <button class="menu-button" id="menuToggle" type="button" aria-expanded="false" aria-label="Open navigation">☰</button>
       </div>
     </div>
   </header>
 
-  <main class="shell">
-    <section class="page active" id="page-market">
-      <div class="hero">
-        <div><div class="overline">Indian primary markets · IPO tracker</div><h1>Know what’s opening.<br>Follow the market mood.</h1><p>IPO dates, issue details and reported grey market quotes, gathered in one clear view.</p></div>
-        <div class="hero-aside"><strong id="heroStatus">Live feed</strong><span id="heroUpdated">Waiting for the latest update</span></div>
-      </div>
-      <div class="stat-strip">
-        <div class="stat"><span class="stat-label">Open & upcoming IPOs</span><strong id="ipoCount">—</strong></div>
-        <div class="stat"><span class="stat-label">Highest reported GMP</span><strong id="highestGmp">—</strong></div>
-      </div>
-      <section class="tracker" aria-label="IPO GMP tracker">
-        <div class="tracker-top">
-          <div><div class="tracker-label">Market board · reported quotes</div><h2>IPOs to watch</h2></div>
-          <div class="table-tools">
-            <div class="filters" aria-label="Filter IPOs"><button class="active" type="button" data-filter="all">All</button><button type="button" data-filter="open">Open</button><button type="button" data-filter="upcoming">Upcoming</button></div>
-            <div class="filters" aria-label="Filter by IPO segment"><button class="active" type="button" data-type-filter="all">All types</button><button type="button" data-type-filter="mainboard">Mainboard</button><button type="button" data-type-filter="sme">SME</button></div>
-            <input class="search" id="ipoSearch" type="search" placeholder="Find an IPO" aria-label="Find an IPO">
-            <button class="refresh" id="refreshData" type="button">↻ Refresh</button>
-          </div>
+  <main class="site-shell">
+    <section class="page active" id="page-overview">
+      <section class="welcome-band">
+        <div class="welcome-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> IPO INTELLIGENCE · INDIA</div>
+          <h1>Everything happening<br><em>before the listing.</em></h1>
+          <p>Track open issues, upcoming dates, reported grey market quotes and recent listing performance in one place.</p>
+          <div class="welcome-actions"><button class="primary-button" type="button" data-page="ipos">Explore IPOs <span>→</span></button><button class="text-button" type="button" data-page="gmp">View live GMP board <span>↗</span></button></div>
         </div>
-        <div class="table-scroll"><table><thead><tr><th>IPO</th><th>SEGMENT</th><th>OPEN DATE</th><th>PRICE BAND</th><th>GMP</th><th>GMP %</th><th>STATUS</th><th>SOURCE CHECKED</th></tr></thead><tbody id="ipoRows"></tbody></table></div>
-        <div class="table-foot"><span class="table-state" id="lastUpdated">Connecting to the live data feed…</span><span class="table-note">Grey market quotes are unofficial, can vary by source, and are not guaranteed listing prices. “Source checked” is when this tracker last read the public quote page.</span></div>
+        <div class="welcome-side">
+          <div class="market-clock"><span class="live-orb"></span><span>MARKET DATA</span><b id="heroStatus">Connecting</b></div>
+          <div class="clock-date" id="todayLabel">—</div>
+          <p id="heroUpdated">Waiting for feed updates</p>
+          <div class="update-sources"><div><span>IPO list</span><b id="ipoUpdateLabel">—</b></div><div><span>GMP quotes</span><b id="gmpUpdateLabel">—</b></div></div>
+        </div>
+        <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
+      </section>
+
+      <section class="metric-grid" aria-label="IPO market summary">
+        <article class="metric-card"><div class="metric-top"><span>OPEN NOW</span><span class="metric-icon mint">↗</span></div><strong id="openCount">—</strong><small>Applications underway</small></article>
+        <article class="metric-card"><div class="metric-top"><span>UPCOMING</span><span class="metric-icon blue">◷</span></div><strong id="upcomingCount">—</strong><small>Scheduled to open next</small></article>
+        <article class="metric-card"><div class="metric-top"><span>LIVE GMP QUOTES</span><span class="metric-icon orange">₹</span></div><strong id="quoteCount">—</strong><small>Quotes reported by the source</small></article>
+        <article class="metric-card"><div class="metric-top"><span>MAINBOARD / SME</span><span class="metric-icon violet">▦</span></div><strong id="segmentCount">—</strong><small>Issues in the IPO feed</small></article>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading"><div><div class="eyebrow">UNOFFICIAL MARKET QUOTES</div><h2>Grey market pulse</h2><p>Reported GMP and source-reported percentage. Quotes can change or be unavailable.</p></div><button class="outline-button" type="button" data-page="gmp">Full GMP tracker <span>→</span></button></div>
+        <div class="quote-rail" id="quoteCards"><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div></div>
+      </section>
+
+      <section class="overview-grid">
+        <section class="panel">
+          <div class="panel-heading"><div><div class="eyebrow">CURRENT ISSUES</div><h2>Open & upcoming</h2></div><button class="subtle-link" type="button" data-page="ipos">All IPOs →</button></div>
+          <div class="table-wrap"><table class="data-table compact-table"><thead><tr><th>ISSUE</th><th>SEGMENT</th><th>OPENS</th><th>PRICE BAND</th><th>GMP</th></tr></thead><tbody id="overviewRows"><tr><td colspan="5" class="empty-cell">Loading IPOs…</td></tr></tbody></table></div>
+          <div class="panel-footer"><span id="overviewListCount">—</span><button class="subtle-link" type="button" data-page="calendar">View calendar →</button></div>
+        </section>
+        <section class="panel milestones-panel">
+          <div class="panel-heading"><div><div class="eyebrow">DATES TO WATCH</div><h2>Next milestones</h2></div><span class="mini-date" id="milestonePeriod">—</span></div>
+          <div class="milestone-list" id="milestoneList"><div class="empty-cell">Loading dates…</div></div>
+          <div class="panel-footer"><span>Open, allotment & listing dates</span><button class="subtle-link" type="button" data-page="calendar">Full calendar →</button></div>
+        </section>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading"><div><div class="eyebrow">AFTER THE ISSUE</div><h2>Recent listings</h2><p>Listing price and gain are values reported by the IPO data feed.</p></div><button class="outline-button" type="button" data-page="listed">Listing board <span>→</span></button></div>
+        <div class="panel table-panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>COMPANY</th><th>SEGMENT</th><th>LISTED</th><th>ISSUE PRICE</th><th>LISTING PRICE</th><th>LISTING GAIN</th><th>CURRENT PRICE</th></tr></thead><tbody id="recentListingRows"><tr><td colspan="7" class="empty-cell">Loading listing data…</td></tr></tbody></table></div></div>
+      </section>
+
+      <section class="research-banner"><div class="research-symbol">i</div><div><b>Use GMP as one market signal, not a forecast.</b><p>Grey market quotes are unofficial and do not guarantee a listing price. Review issue terms and offer documents before making a decision.</p></div><button class="text-button" type="button" data-page="guide">Read the IPO guide →</button></section>
+    </section>
+
+    <section class="page" id="page-ipos">
+      <div class="page-heading"><div><div class="eyebrow">ISSUE DIRECTORY</div><h1>IPOs in the market</h1><p>Browse open, upcoming, closed and recently listed issues. Select a company for its issue profile, reported GMP and listing information.</p></div><div class="heading-meta"><span class="data-badge"><i class="feed-dot live"></i> Live feed</span><span id="ipoPageUpdated">Updated —</span></div></div>
+      <section class="panel directory-panel">
+        <div class="directory-toolbar"><div class="filter-group" role="group" aria-label="Filter IPO status"><button class="filter-button active" data-status-filter="current" type="button">Current</button><button class="filter-button" data-status-filter="all" type="button">All issues</button><button class="filter-button" data-status-filter="open" type="button">Open</button><button class="filter-button" data-status-filter="upcoming" type="button">Upcoming</button><button class="filter-button" data-status-filter="closed" type="button">Closed</button><button class="filter-button" data-status-filter="listed" type="button">Listed</button></div><div class="directory-search"><span>⌕</span><input id="ipoSearch" type="search" placeholder="Search company or sector" aria-label="Search company or sector"></div></div>
+        <div class="directory-toolbar secondary-toolbar"><div class="filter-group" role="group" aria-label="Filter IPO segment"><button class="filter-button active" data-segment-filter="all" type="button">All segments</button><button class="filter-button" data-segment-filter="mainboard" type="button">Mainboard</button><button class="filter-button" data-segment-filter="sme" type="button">SME</button></div><span class="result-count" id="ipoResultCount">Loading issues…</span></div>
+        <div class="table-wrap"><table class="data-table directory-table"><thead><tr><th>IPO / COMPANY</th><th>SEGMENT</th><th>OPEN DATE</th><th>PRICE BAND</th><th>ISSUE SIZE</th><th>SUBSCRIPTION</th><th>GMP</th><th>GMP %</th><th>STATUS</th></tr></thead><tbody id="ipoRows"><tr><td colspan="9" class="empty-cell">Loading IPOs…</td></tr></tbody></table></div>
+        <div class="panel-footer"><span>GMP values and percentage are shown only when reported by the connected quote source.</span><button class="refresh-inline" id="directoryRefresh" type="button">↻ Refresh data</button></div>
+      </section>
+    </section>
+
+    <section class="page" id="page-gmp">
+      <div class="page-heading"><div><div class="eyebrow">GREY MARKET PREMIUM</div><h1>Reported GMP tracker</h1><p>Current GMP quotes and percentages collected from the public tracker. The site displays reported values and does not calculate GMP.</p></div><div class="heading-meta"><span class="source-badge">Source · GreyMarketIPO</span><span id="gmpPageUpdated">Source checked —</span></div></div>
+      <div class="gmp-callout"><div class="callout-icon">₹</div><div><b>Grey market quotes are unofficial.</b><span>They can differ across sources, move without notice and are not guaranteed listing prices.</span></div><a href="https://greymarketipo.com/ipo-gmp-today" target="_blank" rel="noopener noreferrer">Open source tracker ↗</a></div>
+      <section class="panel directory-panel">
+        <div class="panel-heading gmp-table-heading"><div><div class="eyebrow">SOURCE QUOTES</div><h2>Available GMP reports</h2></div><button class="refresh-inline" id="gmpRefresh" type="button">↻ Refresh quotes</button></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>IPO / COMPANY</th><th>SEGMENT</th><th>PRICE BAND</th><th>REPORTED GMP</th><th>REPORTED GMP %</th><th>IPO STATUS</th><th>SOURCE CHECKED</th><th></th></tr></thead><tbody id="gmpRows"><tr><td colspan="8" class="empty-cell">Loading GMP reports…</td></tr></tbody></table></div>
+        <div class="panel-footer"><span id="gmpSourceCount">— source quotes</span><span>Missing quotes are shown as “Not reported”.</span></div>
       </section>
     </section>
 
     <section class="page" id="page-calendar">
-      <div class="page-hero"><div class="overline">Dates at a glance</div><h1>IPO calendar</h1><p>See which issues are open now and which are due to open next. Select an IPO to review its issue details and reported GMP.</p></div>
-      <div class="section-head"><div><div class="overline">Open & upcoming</div><h2>Current issues</h2><p>Dates and issue details come from the connected data feed.</p></div><div class="filters" aria-label="Filter calendar by IPO segment"><button class="active" type="button" data-type-filter="all">All types</button><button type="button" data-type-filter="mainboard">Mainboard</button><button type="button" data-type-filter="sme">SME</button></div></div>
-      <div class="calendar-grid" id="calendarList"></div>
+      <div class="page-heading"><div><div class="eyebrow">DATES & DEADLINES</div><h1>IPO calendar</h1><p>Follow opening, closing, allotment and listing dates for the issues in the connected feed.</p></div><div class="heading-meta"><span class="data-badge"><i class="feed-dot live"></i> Auto-updating</span></div></div>
+      <div class="calendar-columns"><section class="panel"><div class="panel-heading"><div><div class="eyebrow">APPLICATIONS</div><h2>Open now</h2></div><span class="count-chip" id="calendarOpenCount">0</span></div><div class="calendar-list" id="openCalendar"></div></section><section class="panel"><div class="panel-heading"><div><div class="eyebrow">COMING UP</div><h2>Upcoming issues</h2></div><span class="count-chip" id="calendarUpcomingCount">0</span></div><div class="calendar-list" id="upcomingCalendar"></div></section></div>
+      <section class="panel calendar-all-panel"><div class="panel-heading"><div><div class="eyebrow">FULL DATE VIEW</div><h2>Milestones by date</h2></div><div class="filter-group"><button class="filter-button active" data-calendar-segment="all" type="button">All</button><button class="filter-button" data-calendar-segment="mainboard" type="button">Mainboard</button><button class="filter-button" data-calendar-segment="sme" type="button">SME</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>COMPANY</th><th>SEGMENT</th><th>OPEN</th><th>CLOSE</th><th>ALLOTMENT</th><th>LISTING</th><th>GMP</th></tr></thead><tbody id="calendarRows"><tr><td colspan="7" class="empty-cell">Loading dates…</td></tr></tbody></table></div></section>
     </section>
 
-    <section class="page" id="page-learn">
-      <div class="page-hero"><div class="overline">A short field guide</div><h1>IPOs, without the jargon.</h1><p>Understand the dates, price band and grey market premium shown in the tracker before drawing your own conclusions.</p></div>
-      <div class="learn-grid">
-        <article class="learn-card"><div class="number">01</div><h2>What is an IPO?</h2><p>An initial public offering is when a company offers shares to public investors for the first time. The offer document describes the business, the issue terms and the risks.</p></article>
-        <article class="learn-card"><div class="number">02</div><h2>Reading the price band</h2><p>The price band is the range at which investors can bid for a share. The final issue price is set after the bidding period. A lot size is the smallest share quantity an investor can apply for.</p></article>
-        <article class="learn-card"><div class="number">03</div><h2>Key IPO dates</h2><ul><li><b>Open and close:</b> when applications can be submitted.</li><li><b>Allotment:</b> when share allocation is finalised.</li><li><b>Listing:</b> when the shares are expected to begin trading.</li></ul></article>
-        <article class="learn-card"><div class="number">04</div><h2>What GMP tells you</h2><p>Grey market premium is an unofficial quote from outside the exchange. It can move, differ between sources or be unavailable. It is not an exchange price or a promise of listing performance.</p></article>
-        <article class="learn-card wide-card"><div class="number">05</div><h2>Look beyond one number</h2><p>Before making a decision, read the offer documents and consider the company’s business, financial position, valuation, use of proceeds and risks. GMP and subscription figures do not replace that research.</p><ul><li>Check every quote’s update time.</li><li>Use the regulator and exchange filings for official issue details.</li><li>Remember that SME IPOs can have different lot sizes and liquidity from mainboard issues.</li></ul></article>
-      </div>
-      <div class="disclaimer-band">This site displays reported IPO and GMP information for general information. It does not provide investment recommendations. Verify official dates and offer terms with the relevant exchange and offer documents.</div>
+    <section class="page" id="page-listed">
+      <div class="page-heading"><div><div class="eyebrow">LISTING PERFORMANCE</div><h1>Recently listed IPOs</h1><p>Compare reported issue price, listing price and current market price when available in the data feed.</p></div><div class="heading-meta"><span id="listedPageUpdated">Updated —</span></div></div>
+      <div class="metric-grid three-metrics"><article class="metric-card"><div class="metric-top"><span>LISTED IN FEED</span><span class="metric-icon mint">✓</span></div><strong id="listedCount">—</strong><small>Issues marked as listed</small></article><article class="metric-card"><div class="metric-top"><span>REPORTED LISTING GAINS</span><span class="metric-icon blue">↗</span></div><strong id="listingGainCount">—</strong><small>Listing outcomes available</small></article><article class="metric-card"><div class="metric-top"><span>PRICE DATA AVAILABLE</span><span class="metric-icon orange">₹</span></div><strong id="currentPriceCount">—</strong><small>Current prices reported</small></article></div>
+      <section class="panel directory-panel"><div class="panel-heading"><div><div class="eyebrow">LATEST LISTINGS</div><h2>Reported performance</h2></div><div class="filter-group"><button class="filter-button active" data-listed-segment="all" type="button">All</button><button class="filter-button" data-listed-segment="mainboard" type="button">Mainboard</button><button class="filter-button" data-listed-segment="sme" type="button">SME</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>COMPANY</th><th>SEGMENT</th><th>LISTING DATE</th><th>ISSUE PRICE</th><th>LISTING PRICE</th><th>LISTING GAIN</th><th>CURRENT PRICE</th><th>CURRENT GAIN</th></tr></thead><tbody id="listedRows"><tr><td colspan="8" class="empty-cell">Loading listing history…</td></tr></tbody></table></div><div class="panel-footer"><span>Listing and current market figures are provider-reported and may be delayed.</span></div></section>
+    </section>
+
+    <section class="page" id="page-guide">
+      <div class="page-heading"><div><div class="eyebrow">RESEARCH DESK</div><h1>Read an IPO with context</h1><p>Understand the issue terms and reported market signals. The figures below are information, not recommendations.</p></div></div>
+      <div class="guide-layout"><div class="guide-main"><section class="guide-card guide-feature"><div class="eyebrow">START HERE</div><h2>What the dashboard can tell you</h2><p>Compare an IPO’s dates, price band, issue size, lot size, subscription and listing information. GMP is an unofficial quote that may change, differ by source or be unavailable.</p><div class="guide-links"><button type="button" data-page="ipos">Browse IPOs →</button><button type="button" data-page="gmp">Open GMP tracker →</button></div></section><div class="guide-cards"><article class="guide-card"><span class="guide-number">01</span><h3>Issue terms</h3><p>Check the open and close dates, price band, lot size, issue size and minimum application value. Confirm final terms from the offer document.</p></article><article class="guide-card"><span class="guide-number">02</span><h3>Valuation</h3><p>Use the issue price alongside reported earnings, EPS and peer multiples only when the data source provides them. IPO Lens does not create valuation estimates.</p></article><article class="guide-card"><span class="guide-number">03</span><h3>Subscription</h3><p>The total subscription multiple shows demand relative to shares offered. Category-level demand can differ; a total figure alone does not describe allotment odds.</p></article><article class="guide-card"><span class="guide-number">04</span><h3>Business and risks</h3><p>Read the company’s business, use of proceeds, financial statements, customer concentration and risk factors in its RHP. These details may not be present in the current live feed.</p></article><article class="guide-card"><span class="guide-number">05</span><h3>Listing outcome</h3><p>For listed issues, compare reported listing price and current price with the issue price. Past listing performance does not predict future results.</p></article><article class="guide-card"><span class="guide-number">06</span><h3>Mainboard and SME</h3><p>SME and mainboard issues can have different lot sizes, application values, liquidity and trading conditions. Compare like with like.</p></article></div></div><aside class="guide-aside"><div class="aside-card"><div class="eyebrow">SOURCE NOTES</div><h3>Reported figures, clearly labelled</h3><ul><li>GMP quote and percentage come from the public quote source.</li><li>Issue and listing details come from the connected IPO data feed.</li><li>GMP quote feed checks are cached for up to 15 minutes.</li><li>IPO directory feed is cached for up to 6 hours by the provider connection.</li><li>Unavailable values are left blank rather than estimated.</li></ul></div><div class="disclaimer-card"><b>Important</b><p>GMP is an informal grey market quote. It is not an exchange price, a guaranteed listing price or investment advice. Verify official issue details and read the RHP before making decisions.</p></div></aside></div>
     </section>
   </main>
 
-  <dialog id="ipoDetails" class="details-dialog" aria-labelledby="detailName">
-    <div class="details-scroll">
-      <div class="details-titlebar"><div><div class="overline">Issue profile · reported data</div><h2 id="detailName"></h2><p id="detailMeta"></p></div><button class="close-detail" id="closeDetails" type="button">Close</button></div>
-      <div class="detail-grid" id="detailGrid"></div>
-      <section class="trend-card"><div class="trend-head"><div><h3>Reported GMP trend</h3><p id="chartCaption">Loading historical GMP quotes…</p></div><div class="range-tabs" aria-label="GMP chart period"><button class="active" data-range="7">7D</button><button data-range="30">30D</button><button data-range="90">90D</button><button data-range="all">All</button></div></div><div class="trend-chart" id="gmpChart"></div><p class="chart-source-note">IPOAlerts history appears when available. Otherwise, this browser records the reported GMP when it refreshes. Those points start accumulating from your visits and are not backfilled history. GMP is unofficial and may change.</p></section>
-      <a class="detail-source" id="detailSource" target="_blank" rel="noopener noreferrer">Open original IPO details ↗</a>
+  <footer class="site-footer"><div class="footer-brand"><span class="brand-mark small" aria-hidden="true"><i></i><i></i><i></i></span><b>IPO LENS</b></div><p>Market information for general reference. GMP is unofficial and not a guaranteed listing price.</p><div class="footer-links"><a href="https://greymarketipo.com/ipo-gmp-today" target="_blank" rel="noopener noreferrer">GMP quote source ↗</a><a href="https://ipoalerts.in/" target="_blank" rel="noopener noreferrer">GMP history source ↗</a></div></footer>
+
+  <dialog id="ipoDetails" class="detail-dialog" aria-labelledby="detailName">
+    <div class="detail-dialog-inner">
+      <div class="detail-topline"><div><div class="eyebrow">IPO PROFILE</div><h2 id="detailName"></h2><div class="detail-tags" id="detailTags"></div></div><button class="close-button" id="closeDetails" type="button" aria-label="Close details">×</button></div>
+      <section class="detail-gmp-hero"><div><span>REPORTED GREY MARKET PREMIUM</span><strong id="detailGmp">—</strong><small id="detailGmpTime">No quote reported</small></div><div class="detail-gmp-percent" id="detailGmpPercent">—</div><a id="detailGmpSource" href="https://greymarketipo.com/ipo-gmp-today" target="_blank" rel="noopener noreferrer">Quote source ↗</a></section>
+      <div class="detail-tabs" role="tablist" aria-label="IPO details"><button class="detail-tab active" data-detail-tab="overview" type="button">Overview</button><button class="detail-tab" data-detail-tab="terms" type="button">Issue terms</button><button class="detail-tab" data-detail-tab="subscription" type="button">Subscription</button><button class="detail-tab" data-detail-tab="valuation" type="button">Valuation & risks</button><button class="detail-tab" data-detail-tab="trend" type="button">GMP trend</button></div>
+      <section class="detail-panel active" data-detail-panel="overview"><div class="detail-section-title"><div><div class="eyebrow">COMPANY & ISSUE</div><h3>At a glance</h3></div></div><div class="detail-grid" id="detailOverview"></div><div class="detail-section-title"><div><div class="eyebrow">ISSUE TIMELINE</div><h3>Key dates</h3></div></div><div class="timeline" id="detailTimeline"></div><a class="source-page-link" id="detailSource" target="_blank" rel="noopener noreferrer">Open source issue page ↗</a></section>
+      <section class="detail-panel" data-detail-panel="terms"><div class="detail-section-title"><div><div class="eyebrow">OFFER STRUCTURE</div><h3>Issue terms</h3></div></div><div class="detail-grid" id="detailTerms"></div><div class="info-note">Use the official offer document to confirm the final price band, issue size, lot size and application rules.</div></section>
+      <section class="detail-panel" data-detail-panel="subscription"><div class="detail-section-title"><div><div class="eyebrow">APPLICATION ACTIVITY</div><h3>Subscription snapshot</h3></div></div><div class="subscription-feature" id="subscriptionFeature"></div><p class="detail-copy">Subscription is provider-reported. Total demand does not show category-level allocation or guarantee an allotment.</p></section>
+      <section class="detail-panel" data-detail-panel="valuation"><div class="detail-section-title"><div><div class="eyebrow">FUNDAMENTALS</div><h3>Valuation & risk notes</h3></div></div><div class="detail-grid" id="detailValuation"></div><div class="risk-note"><div class="risk-icon">!</div><div><b>Company-specific risk factors</b><p id="riskText"></p></div></div><p class="detail-copy">Only valuation fields supplied by the data feed are shown. No metrics or risk scores are estimated here.</p></section>
+      <section class="detail-panel" data-detail-panel="trend"><div class="detail-section-title trend-title"><div><div class="eyebrow">REPORTED QUOTES OVER TIME</div><h3>GMP history</h3><p id="chartCaption">Loading available history…</p></div><div class="range-tabs"><button class="active" data-range="7" type="button">7D</button><button data-range="30" type="button">30D</button><button data-range="90" type="button">90D</button><button data-range="all" type="button">All</button></div></div><div class="trend-chart" id="gmpChart"></div><p class="chart-note">History may be provided by the quote history feed. Where it is unavailable, this browser records quote observations over time; those points are not backfilled.</p></section>
     </div>
   </dialog>
-
-  <footer><div>IPO Lens shows third-party market information for general reference. GMP is unofficial and is not a guaranteed listing price.</div><div class="credit"><a href="https://greymarketipo.com/ipo-gmp-today" target="_blank" rel="noopener noreferrer">GMP quotes by GreyMarketIPO</a> · <a href="https://ipoalerts.in/" target="_blank" rel="noopener noreferrer">GMP history by IPOAlerts</a></div></footer>
-
-  <script>
-    const HISTORY_KEY = 'ipo-lens-gmp-history-v1';
-    let feedMessage = '';
-    let ipos = [];
-    let filter = 'all';
-    let typeFilter = 'all';
-    let isLive = false;
-    let selectedIpo = null;
-    let chartRange = '30';
-    const apiHistory = new Map();
-    const historyRequests = new Set();
-    const esc = value => String(value ?? '—').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-    const money = value => value == null || value === '' ? '—' : (/^₹/.test(String(value)) ? String(value) : `₹${value}`);
-    const shownValue = value => value == null || value === '' ? 'Not reported' : String(value);
-
-    function readHistory() {
-      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '{}'); }
-      catch { return {}; }
-    }
-
-    function recordQuoteHistory(items) {
-      const history = readHistory();
-      let changed = false;
-      for (const ipo of items) {
-        const gmp = ipo.gmp || {};
-        const slug = ipo.slug || ipo.name;
-        const sourceTimestamp = Date.parse(gmp.updated_at || '');
-        const price = gmp.price == null || gmp.price === '' ? NaN : Number(gmp.price);
-        if (!slug || !Number.isFinite(price)) continue;
-        const series = Array.isArray(history[slug]) ? history[slug] : [];
-        const observedAt = Date.now();
-        const last = series[series.length - 1];
-        if (last && observedAt - last.timestamp < 14 * 60 * 1000 && last.price === price && last.sourceTimestamp === (Number.isFinite(sourceTimestamp) ? sourceTimestamp : null)) continue;
-        const point = {timestamp:observedAt, sourceTimestamp:Number.isFinite(sourceTimestamp) ? sourceTimestamp : null, price, percentage:gmp.percentage == null ? null : Number(gmp.percentage)};
-        series.push(point);
-        series.sort((a,b) => a.timestamp - b.timestamp);
-        history[slug] = series.slice(-180);
-        changed = true;
-      }
-      if (changed) {
-        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch {}
-      }
-    }
-
-    function ipoSegment(ipo) {
-      const labels = [ipo.type, ipo.sub_type, ipo.category, ipo.segment].filter(Boolean).join(' ').toLowerCase();
-      return /\b(sme|small\s*(and|&)\s*medium|nse\s*emerge|bse\s*sme)\b/.test(labels) ? 'sme' : 'mainboard';
-    }
-
-    function setFeedState(state, message='') {
-      const dot = document.querySelector('#feedDot');
-      dot.className = `feed-dot${state === 'live' ? ' live' : state === 'error' ? ' error' : ''}`;
-      document.querySelector('#feedText').textContent = state === 'live' ? 'Live' : state === 'partial' ? 'GMP unavailable' : state === 'error' ? 'Update issue' : 'Connecting';
-      document.querySelector('#heroStatus').textContent = state === 'live' ? 'Live data' : state === 'partial' ? 'GMP unavailable' : state === 'error' ? 'Update issue' : 'Connecting';
-      if (message) document.querySelector('#heroUpdated').textContent = message;
-    }
-
-    function sourceName(value) {
-      return String(value || '').toLowerCase()
-        .replace(/\b(private|limited|ltd|pvt|ipo|company|co)\b/g, ' ')
-        .replace(/[^a-z0-9]/g, '');
-    }
-
-    function mergeGmpQuotes(items, payload) {
-      const sourceQuotes = payload && Array.isArray(payload.data) ? payload.data : [];
-      const quotes = new Map(sourceQuotes.map(quote => [sourceName(quote.name), quote]));
-      const checkedAt = payload?.checked_at ? new Date(payload.checked_at).toLocaleString('en-IN', {dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}) : '';
-      return items.map(ipo => {
-        const quote = quotes.get(sourceName(ipo.display_name || ipo.name));
-        return {...ipo, gmp:quote ? {price:quote.price, percentage:quote.percentage, updated_at:payload.checked_at || null, updated_at_label:checkedAt ? `Checked ${checkedAt} IST` : null, source:quote.source || payload.source, source_url:quote.source_url || payload.source_url} : {}};
-      });
-    }
-
-    function renderMarket() {
-      const query = document.querySelector('#ipoSearch').value.trim().toLowerCase();
-      const shown = ipos.filter(ipo => (filter === 'all' || String(ipo.status || '').toLowerCase() === filter) && (typeFilter === 'all' || ipoSegment(ipo) === typeFilter) && String(ipo.display_name || ipo.name || '').toLowerCase().includes(query));
-      const rows = shown.map(ipo => {
-        const gmp = ipo.gmp || {};
-        const amount = gmp.price == null ? null : Number(gmp.price);
-        const pct = gmp.percentage == null || gmp.percentage === '' ? '—' : `${Number(gmp.percentage) > 0 ? '+' : ''}${String(gmp.percentage).replace('%','')}%`;
-        const pctClass = Number(gmp.percentage) < 0 ? ' negative' : '';
-        const status = String(ipo.status || '—').toLowerCase();
-        const segment = ipoSegment(ipo);
-        return `<tr><td><button type="button" class="ipo-name" data-ipo-index="${ipos.indexOf(ipo)}" aria-label="View full details for ${esc(ipo.display_name || ipo.name)}">${esc(ipo.display_name || ipo.name)}</button></td><td><span class="segment${segment === 'sme' ? ' sme' : ''}">${segment === 'sme' ? 'SME' : 'Mainboard'}</span></td><td>${esc(ipo.open_date)}</td><td>${esc(ipo.price_band ? (/₹/.test(ipo.price_band) ? ipo.price_band : `₹${ipo.price_band}`) : '—')}</td><td class="gmp-value${amount != null && amount < 0 ? ' negative' : ''}">${esc(money(gmp.price))}</td><td><span class="gmp-pct${pctClass}">${esc(pct)}</span></td><td><span class="status${status === 'upcoming' ? ' upcoming' : ''}">${esc(status.toUpperCase())}</span></td><td>${esc(gmp.updated_at_label || gmp.updated_at || '—')}</td></tr>`;
-      }).join('');
-      document.querySelector('#ipoRows').innerHTML = rows || `<tr><td colspan="8">${isLive ? 'No IPOs match this filter.' : feedMessage ? 'The live feed is temporarily unavailable.' : 'Loading live IPO data…'}</td></tr>`;
-      document.querySelector('#ipoCount').textContent = String(ipos.length).padStart(2,'0');
-      const quotes = ipos.map(ipo => ipo.gmp?.price).filter(value => value != null && value !== '').map(Number).filter(Number.isFinite);
-      document.querySelector('#highestGmp').textContent = quotes.length ? money(Math.max(...quotes)) : '—';
-      const refreshed = new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
-      const statusText = isLive ? `Tracker refreshed ${refreshed}` : feedMessage ? 'Showing last loaded quotes · refresh failed' : 'Connecting to the live data feed…';
-      document.querySelector('#lastUpdated').textContent = statusText;
-      if (isLive) {
-        const hasQuote = quotes.length > 0;
-        document.querySelector('#heroUpdated').textContent = hasQuote ? `Last refreshed ${refreshed}` : `IPO list checked ${refreshed} · no GMP quotes available`;
-        setFeedState(hasQuote ? 'live' : 'partial');
-      } else if (feedMessage) setFeedState('error', 'Could not refresh quotes. Try again shortly.');
-      drawCalendar();
-    }
-
-    function drawCalendar() {
-      const sorted = ipos.filter(ipo => typeFilter === 'all' || ipoSegment(ipo) === typeFilter).sort((a,b) => String(a.open_date || '').localeCompare(String(b.open_date || '')));
-      document.querySelector('#calendarList').innerHTML = sorted.map(ipo => {
-        const date = ipo.open_date && !Number.isNaN(Date.parse(ipo.open_date)) ? new Date(`${ipo.open_date}T12:00:00`) : null;
-        const status = String(ipo.status || '—').toLowerCase();
-        const dateMarkup = date ? `<div class="date-box"><strong>${date.toLocaleDateString('en-IN',{day:'2-digit'})}</strong>${esc(date.toLocaleDateString('en-IN',{month:'short'}))}</div>` : '<div class="date-box">Date<br>TBA</div>';
-        const segment = ipoSegment(ipo);
-        return `<article class="calendar-card">${dateMarkup}<div class="calendar-info"><button type="button" class="calendar-open ipo-name" data-ipo-index="${ipos.indexOf(ipo)}">${esc(ipo.display_name || ipo.name)}</button><p><span class="segment${segment === 'sme' ? ' sme' : ''}">${segment === 'sme' ? 'SME' : 'Mainboard'}</span> · ${esc(ipo.price_band ? `₹${ipo.price_band}` : 'Price band TBA')}</p></div><div class="calendar-right"><strong>${esc(status.toUpperCase())}</strong><span>Opens ${esc(ipo.open_date || 'date TBA')}</span></div></article>`;
-      }).join('') || `<article class="learn-card"><h2>${isLive ? 'No open or upcoming IPOs' : 'Calendar unavailable'}</h2><p>${isLive ? 'Check back as new issues are announced.' : 'The live feed could not be loaded. Try the refresh button.'}</p></article>`;
-    }
-
-    function renderGmpChart(ipo) {
-      if (!ipo) return;
-      const slug = ipo.slug || ipo.name;
-      const history = readHistory();
-      const remote = apiHistory.get(slug);
-      let points = (remote || history[slug] || []).map(point => ({...point, timestamp: typeof point.timestamp === 'number' ? point.timestamp : Date.parse(point.timestamp)})).filter(point => Number.isFinite(point.timestamp) && Number.isFinite(point.price));
-      if (chartRange !== 'all') {
-        const cutoff = Date.now() - Number(chartRange) * 24 * 60 * 60 * 1000;
-        points = points.filter(point => point.timestamp >= cutoff);
-      }
-      const chart = document.querySelector('#gmpChart');
-      document.querySelectorAll('[data-range]').forEach(button => button.classList.toggle('active', button.dataset.range === chartRange));
-      if (!points.length) {
-        chart.innerHTML = `<div class="chart-empty"><div><strong>${historyRequests.has(slug) ? 'Loading GMP history…' : 'No historical GMP quotes available'}</strong>${remote ? 'The provider has no points for this IPO yet.' : 'Keep the page open or revisit it to collect reported quote observations on this device.'}</div></div>`;
-        document.querySelector('#chartCaption').textContent = remote ? 'No historical points returned' : 'Waiting for quote observations';
-        return;
-      }
-      const width=760,height=230,left=55,right=18,top=14,bottom=35,plotWidth=width-left-right,plotHeight=height-top-bottom;
-      const values=points.map(point=>point.price);
-      let min=Math.min(0,...values),max=Math.max(0,...values);
-      if(min===max){min-=1;max+=1;} else {const pad=(max-min)*.12;min-=pad;max+=pad;}
-      const x=index=>left+(points.length===1?plotWidth/2:index/(points.length-1)*plotWidth);
-      const y=value=>top+(max-value)/(max-min)*plotHeight;
-      const ticks=Array.from({length:5},(_,i)=>max-(max-min)*i/4);
-      const grid=ticks.map(value=>`<line class="chart-grid" x1="${left}" x2="${width-right}" y1="${y(value)}" y2="${y(value)}"/><text class="chart-axis" x="${left-9}" y="${y(value)+3}" text-anchor="end">₹${value.toFixed(0)}</text>`).join('');
-      const path=points.map((point,index)=>`${index?'L':'M'} ${x(index)} ${y(point.price)}`).join(' ');
-      const area=points.length>1?`${path} L ${x(points.length-1)} ${top+plotHeight} L ${x(0)} ${top+plotHeight} Z`:'';
-      const circles=points.map((point,index)=>`<circle class="chart-point" cx="${x(index)}" cy="${y(point.price)}" r="${points.length===1?6:4}"/>`).join('');
-      const indices=[0,Math.floor((points.length-1)/2),points.length-1].filter((value,index,array)=>array.indexOf(value)===index);
-      const labels=indices.map(index=>`<text class="chart-axis" x="${x(index)}" y="${height-8}" text-anchor="${index===0?'start':index===points.length-1?'end':'middle'}">${new Date(points[index].timestamp).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</text>`).join('');
-      chart.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Reported GMP history for ${esc(ipo.display_name||ipo.name)}"><title>Reported GMP history for ${esc(ipo.display_name||ipo.name)}</title><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#164a37" stop-opacity=".16"/><stop offset="100%" stop-color="#164a37" stop-opacity="0"/></linearGradient></defs>${grid}${area?`<path class="chart-area" d="${area}"/>`:''}${points.length>1?`<path class="chart-line" d="${path}"/>`:''}${circles}${labels}</svg>`;
-      document.querySelector('#chartCaption').textContent=`${points.length} GMP point${points.length===1?'':'s'} · ${remote ? 'IPOAlerts · daily average' : 'observed on this device'}`;
-    }
-
-    async function loadGmpHistory(ipo) {
-      const slug = ipo.slug || ipo.name;
-      if (!slug || apiHistory.has(slug) || historyRequests.has(slug)) return;
-      historyRequests.add(slug);
-      renderGmpChart(ipo);
-      try {
-        const params = new URLSearchParams({name:ipo.display_name || ipo.name || '',status:String(ipo.status || 'upcoming').toLowerCase()});
-        const response = await fetch(`/api/gmp-history/${encodeURIComponent(slug)}?${params}`, {cache:'no-store'});
-        const payload = await response.json();
-        if (!response.ok || !payload.success || !Array.isArray(payload.data)) throw new Error(payload.error || 'History feed unavailable');
-        apiHistory.set(slug, payload.data.map(point => ({timestamp:Date.parse(point.timestamp),price:Number(point.price)})).filter(point => Number.isFinite(point.timestamp) && Number.isFinite(point.price)));
-      } catch (error) {
-        console.info('Historical GMP is unavailable for this IPO; showing locally observed quotes.', error.message);
-      } finally {
-        historyRequests.delete(slug);
-        if (selectedIpo && (selectedIpo.slug || selectedIpo.name) === slug) renderGmpChart(selectedIpo);
-      }
-    }
-
-    function openDetails(ipo) {
-      if (!ipo) return;
-      selectedIpo=ipo;
-      chartRange='30';
-      const g=ipo.gmp||{};
-      document.querySelector('#detailName').textContent=ipo.display_name||ipo.name||'IPO details';
-      document.querySelector('#detailMeta').textContent=[ipo.type,ipo.sub_type,ipo.status].filter(Boolean).join(' · ')||'IPO';
-      const priceBand=ipo.price_band?(/₹/.test(ipo.price_band)?ipo.price_band:`₹${ipo.price_band}`):null;
-      const fields=[['Status',ipo.status],['Sector',ipo.sector],['Industry',ipo.industry],['Open date',ipo.open_date],['Close date',ipo.close_date],['Allotment date',ipo.allotment_date],['Listing date',ipo.listing_date],['Price band',priceBand],['Issue price',ipo.issue_price==null?null:money(ipo.issue_price)],['Issue size',ipo.issue_size],['Lot size',ipo.lot_size],['Minimum investment',ipo.min_investment==null?null:money(ipo.min_investment)],['Subscription',ipo.subscription_total==null?null:`${ipo.subscription_total}×`],['Reported GMP',g.price==null?null:money(g.price)],['GMP change',g.percentage==null?null:`${g.percentage}%`],['Estimated listing price',g.estimated_listing_price==null?null:money(g.estimated_listing_price)],['Source checked',g.updated_at_label||g.updated_at],['Listing price',ipo.listing_price==null?null:money(ipo.listing_price)],['Listing gain',ipo.listing_gain_percent==null?null:`${ipo.listing_gain_percent}%`],['Current market price',ipo.cmp==null?null:money(ipo.cmp)],['Current gain',ipo.current_gain_percent==null?null:`${ipo.current_gain_percent}%`]];
-      document.querySelector('#detailGrid').innerHTML=fields.map(([label,value])=>`<div class="detail-item${label==='Reported GMP'?' highlight':''}"><span>${esc(label)}</span><b>${esc(shownValue(value))}</b></div>`).join('');
-      const source=document.querySelector('#detailSource');
-      let safeUrl='';
-      try{const url=new URL(g.source_url||ipo.web_url);if(url.protocol==='https:'&&['ipoguru.in','www.ipoguru.in','greymarketipo.com','www.greymarketipo.com'].includes(url.hostname))safeUrl=url.href;}catch{}
-      source.href=safeUrl||'https://www.ipoguru.in/';
-      source.textContent=g.source==='GreyMarketIPO'?'GMP quote source: GreyMarketIPO ↗':'Open IPO details source ↗';
-      renderGmpChart(ipo);
-      document.querySelector('#ipoDetails').showModal();
-      loadGmpHistory(ipo);
-    }
-
-    async function refresh() {
-      const buttons=[document.querySelector('#refreshData'),document.querySelector('#headerRefresh')];
-      buttons.forEach(button=>{button.disabled=true;button.textContent='↻ Updating';});
-      try {
-        const response=await fetch('/api/ipos',{cache:'no-store'});
-        const payload=await response.json();
-        if(!response.ok)throw new Error(payload.message||payload.error||'Feed unavailable');
-        if(!payload.success||!Array.isArray(payload.data))throw new Error(payload.message||'Unexpected response from feed');
-        let gmpPayload=null;
-        try {
-          const gmpResponse=await fetch('/api/gmp-quotes',{cache:'no-store'});
-          const candidate=await gmpResponse.json();
-          if(gmpResponse.ok&&candidate.success&&Array.isArray(candidate.data))gmpPayload=candidate;
-          else console.info('The public GMP quote feed is unavailable; showing any GMP values from the IPO list.',candidate.error||gmpResponse.status);
-        } catch(error) {
-          console.info('The public GMP quote feed is unavailable; showing any GMP values from the IPO list.',error.message);
-        }
-        ipos=mergeGmpQuotes(payload.data.filter(ipo=>['open','upcoming'].includes(String(ipo.status||'').toLowerCase())),gmpPayload);
-        recordQuoteHistory(ipos);
-        isLive=true;
-        feedMessage='';
-        setFeedState('live');
-      } catch(error) {
-        feedMessage=error.message;
-        isLive=false;
-        if(!ipos.length)setFeedState('error','Could not load quotes. Please try again.');
-        else setFeedState('error','Refresh failed · showing the last loaded quotes');
-      } finally {
-        renderMarket();
-        buttons.forEach(button=>{button.disabled=false;button.textContent='↻ Refresh';});
-        if(selectedIpo&&document.querySelector('#ipoDetails').open){
-          const updated=ipos.find(ipo=>(ipo.slug||ipo.name)===(selectedIpo.slug||selectedIpo.name));
-          if(updated){selectedIpo=updated;renderGmpChart(updated);}
-        }
-      }
-    }
-
-    document.querySelectorAll('.nav-link,[data-page="market"].brand').forEach(button=>button.addEventListener('click',event=>{
-      event.preventDefault();
-      const page=button.dataset.page;
-      document.querySelectorAll('.page').forEach(section=>section.classList.toggle('active',section.id===`page-${page}`));
-      document.querySelectorAll('.nav-link').forEach(link=>link.classList.toggle('active',link.dataset.page===page));
-      window.scrollTo({top:0,behavior:'smooth'});
-    }));
-    document.querySelector('#ipoRows').addEventListener('click',event=>{const button=event.target.closest('[data-ipo-index]');if(button)openDetails(ipos[Number(button.dataset.ipoIndex)]);});
-    document.querySelector('#calendarList').addEventListener('click',event=>{const button=event.target.closest('[data-ipo-index]');if(button)openDetails(ipos[Number(button.dataset.ipoIndex)]);});
-    document.querySelector('#closeDetails').addEventListener('click',()=>document.querySelector('#ipoDetails').close());
-    document.querySelectorAll('[data-range]').forEach(button=>button.addEventListener('click',()=>{chartRange=button.dataset.range;renderGmpChart(selectedIpo);}));
-    document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(item=>item.classList.toggle('active',item===button));renderMarket();}));
-    document.querySelectorAll('[data-type-filter]').forEach(button=>button.addEventListener('click',()=>{typeFilter=button.dataset.typeFilter;document.querySelectorAll('[data-type-filter]').forEach(item=>item.classList.toggle('active',item===button));renderMarket();}));
-    document.querySelector('#ipoSearch').addEventListener('input',renderMarket);
-    document.querySelector('#refreshData').addEventListener('click',refresh);
-    document.querySelector('#headerRefresh').addEventListener('click',refresh);
-    renderMarket();
-    refresh();
-    setInterval(refresh,15*60*1000);
-  </script>
 </body>
 </html>
